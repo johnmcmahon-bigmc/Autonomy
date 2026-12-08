@@ -1,0 +1,94 @@
+name: Validate AI service blueprint
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/prds/ai-service-blueprint-authoring.md'
+      - 'src/components/publicServices/PolicyAnalysisPanel.tsx'
+      - 'src/components/stars/canvas/PublicServiceDataSourceModal.tsx'
+      - 'src/components/stars/canvas/StarCanvasBuilder.tsx'
+      - 'src/data/connectorCapabilities.ts'
+      - 'src/hooks/usePolicyPackAnalysis.ts'
+      - 'src/hooks/usePolicyPackControls.ts'
+      - 'src/pages/publicServices/TrainPolicyPanel.tsx'
+      - 'supabase/functions/analyze-policy-pack/**'
+      - 'supabase/functions/star-executor/index.ts'
+      - 'supabase/migrations/*ai_policy_pack_analysis*.sql'
+      - 'supabase/tests/ai_policy_pack_analysis.sql'
+      - 'supabase/tests/fixtures/ai_policy_pack_analysis_schema.sql'
+      - '.github/workflows/validate-ai-service-blueprint.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+
+  edge-function-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test and type-check policy analysis; syntax-check STAR executor
+        run: |
+          set -euo pipefail
+          # Validate source aliases, quote recovery and conservative decision inference.
+          deno test supabase/functions/analyze-policy-pack/normalise.test.ts
+          deno check supabase/functions/analyze-policy-pack/index.ts
+
+          # STAR executor has pre-existing Productboard type errors unrelated to
+          # this change. A ts-nocheck sibling still parses the complete changed
+          # file and resolves every relative import, matching its established CI.
+          {
+            echo '// @ts-nocheck'
+            cat supabase/functions/star-executor/index.ts
+          } > supabase/functions/star-executor/.service-blueprint-syntax-check.ts
+          deno check supabase/functions/star-executor/.service-blueprint-syntax-check.ts
+          rm supabase/functions/star-executor/.service-blueprint-syntax-check.ts
+
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Apply analysis migrations and regression tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/tests/fixtures/ai_policy_pack_analysis_schema.sql \
+            -f supabase/migrations/20260725010000_ai_policy_pack_analysis.sql \
+            -f supabase/migrations/20260725010100_ai_policy_pack_analysis_acceptance_fix.sql \
+            -f supabase/migrations/20260725113000_ai_policy_pack_analysis_readiness.sql \
+            -f supabase/tests/ai_policy_pack_analysis.sql

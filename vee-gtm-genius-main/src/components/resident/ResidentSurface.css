@@ -1,0 +1,40 @@
+.resident-header {
+  position: relative;
+  z-index: 50;
+}
+
+.resident-header-card {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 35px rgba(20, 54, 38, 0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.resident-footer-surface {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.resident-root .resident-icon-green svg [stroke] {
+  stroke: var(--r-success) !important;
+}
+
+.resident-root .resident-icon-green svg [fill]:not([fill="none"]) {
+  fill: var(--r-success) !important;
+}
+
+.resident-action-tray {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 155, 78, 0.28) transparent;
+}
+
+.resident-action-tray::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.resident-action-tray::-webkit-scrollbar-thumb {
+  background: rgba(0, 155, 78, 0.28);
+  border-radius: 999px;
+}

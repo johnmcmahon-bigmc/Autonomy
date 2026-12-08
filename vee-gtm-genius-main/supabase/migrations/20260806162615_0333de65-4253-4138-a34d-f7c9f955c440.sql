@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.delete_autonomy_service(uuid, text) TO anon, authenticated, service_role;

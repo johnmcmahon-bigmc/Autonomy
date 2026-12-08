@@ -1,0 +1,116 @@
+name: Validate policy-compiled Resident Experience
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/prds/policy-compiled-resident-experience.md'
+      - 'src/components/publicServices/ProcedureResidentExperienceSheet.tsx'
+      - 'src/components/stars/canvas/ProcedureInvocationNodeModal.tsx'
+      - 'src/hooks/useProcedureResidentExperience.ts'
+      - 'src/lib/residentExperienceCompiler.ts'
+      - 'supabase/functions/_shared/procedure-contract.ts'
+      - 'supabase/migrations/*policy_compiled_resident_experience*.sql'
+      - 'supabase/tests/policy_compiled_resident_experience.sql'
+      - 'supabase/tests/fixtures/policy_compiled_resident_experience_schema.sql'
+      - 'supabase/tests/fixtures/supabase_roles.sql'
+      - '.github/workflows/validate-policy-compiled-resident-experience.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+
+  contract-runtime-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the shared contract and evidence planner
+        run: |
+          set -euo pipefail
+          deno check supabase/functions/_shared/procedure-contract.ts
+          deno check supabase/functions/_shared/evidence-planner.ts
+
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Apply migrations and run governed publication regression
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/tests/fixtures/supabase_roles.sql \
+            -f supabase/tests/fixtures/policy_compiled_resident_experience_schema.sql \
+            -f supabase/migrations/20260727233000_policy_compiled_resident_experience.sql \
+            -f supabase/migrations/20260727233100_policy_compiled_resident_experience_hash_fix.sql \
+            -f supabase/migrations/20260727233200_policy_compiled_resident_experience_canvas_normalisation.sql \
+            -f supabase/tests/policy_compiled_resident_experience.sql \
+            > /tmp/policy-compiled-resident-experience-db.log 2>&1
+          status=$?
+          cat /tmp/policy-compiled-resident-experience-db.log
+          exit $status
+      - name: Upload database diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: policy-compiled-resident-experience-db-log
+          path: /tmp/policy-compiled-resident-experience-db.log
+          if-no-files-found: ignore
+          retention-days: 3
+
+  migration-contract-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required governed objects are declared
+        run: |
+          set -euo pipefail
+          migration='supabase/migrations/20260727233000_policy_compiled_resident_experience.sql'
+          hash_fix='supabase/migrations/20260727233100_policy_compiled_resident_experience_hash_fix.sql'
+          canvas_normalisation='supabase/migrations/20260727233200_policy_compiled_resident_experience_canvas_normalisation.sql'
+          test -f "$migration"
+          test -f "$hash_fix"
+          test -f "$canvas_normalisation"
+          grep -q 'CREATE TABLE IF NOT EXISTS public.resident_experience_compile_runs' "$migration"
+          grep -q 'CREATE TABLE IF NOT EXISTS public.resident_experience_drafts' "$migration"
+          grep -q 'CREATE TABLE IF NOT EXISTS public.resident_experience_item_reviews' "$migration"
+          grep -q 'CREATE OR REPLACE FUNCTION public.get_procedure_experience_context' "$migration"
+          grep -q 'CREATE OR REPLACE FUNCTION public.publish_procedure_resident_experience_v2' "$migration"
+          grep -q 'CREATE OR REPLACE FUNCTION public.get_resident_experience_change_impact' "$hash_fix"
+          grep -q 'CREATE OR REPLACE FUNCTION public._normalise_resident_experience_context' "$canvas_normalisation"

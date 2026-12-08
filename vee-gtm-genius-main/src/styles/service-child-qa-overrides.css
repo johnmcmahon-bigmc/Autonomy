@@ -1,0 +1,37 @@
+/* Final selectors for the Service-level QA pass. Kept separate so these
+   targeted fixes load after the broader Service Builder framework. */
+
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background:
+    radial-gradient(circle at 88% 6%, rgba(128, 226, 90, 0.18), transparent 28%),
+    linear-gradient(140deg, hsl(164 71% 13%), hsl(166 72% 9%) 72%) !important;
+  box-shadow: 0 20px 48px rgba(5, 55, 42, 0.18) !important;
+}
+
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child h2,
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child p,
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child svg {
+  color: #ffffff !important;
+}
+
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child button {
+  border-color: transparent !important;
+  background: #ffffff !important;
+  color: hsl(164 71% 13%) !important;
+}
+
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child button svg {
+  color: hsl(174 78% 31%) !important;
+}
+
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child button:hover {
+  background: hsl(174 78% 31%) !important;
+  color: #ffffff !important;
+}
+
+[data-service-surface='builder'] > div[class*='p-4'] > .space-y-5 > .shadow-card:first-child button:hover svg {
+  color: #ffffff !important;
+}

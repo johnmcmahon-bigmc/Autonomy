@@ -1,0 +1,1 @@
+DELETE FROM integrations WHERE id = '43821cc2-82ea-4acb-859a-2ad8f4aee6ba' AND integration_type = 'productboard';

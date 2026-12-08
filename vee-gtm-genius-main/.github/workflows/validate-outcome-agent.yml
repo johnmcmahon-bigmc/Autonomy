@@ -1,0 +1,133 @@
+name: Validate Outcome Agent
+
+# The Outcome Agent's runtime cannot start at all if its schema is wrong: the
+# loop's first action insert uses a new action type, its slice handover uses a
+# new run status, and its artefacts have nowhere to go without the new table.
+# This job proves the migration against a real Postgres, and type-checks the
+# runtime and its shared modules with the same Deno version that runs them.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*outcome_agent_deliverables_and_telemetry.sql'
+      - 'supabase/migrations/20260810073202_*.sql'
+      - 'supabase/migrations/*agent_run_event_model.sql'
+      - 'supabase/tests/outcome_agent_deliverables.sql'
+      - 'supabase/tests/fixtures/outcome_agent_deliverables_schema.sql'
+      - 'supabase/tests/fixtures/supabase_roles.sql'
+      - 'supabase/functions/outcome-agent-runtime/**'
+      - 'supabase/functions/_shared/agentObservation.ts'
+      - 'supabase/functions/_shared/agentControls.ts'
+      - 'supabase/functions/_shared/agentModel.ts'
+      - 'supabase/functions/_shared/agentObjective.ts'
+      - 'supabase/functions/compile-agent-contract/**'
+      - 'supabase/functions/capability-registry/**'
+      - '.github/workflows/validate-outcome-agent.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Apply isolated schema, migration and regression tests
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/tests/fixtures/supabase_roles.sql \
+            -f supabase/tests/fixtures/outcome_agent_deliverables_schema.sql \
+            -f supabase/migrations/20260810010000_outcome_agent_deliverables_and_telemetry.sql \
+            -f supabase/migrations/20260810073202_359cb551-bab0-4c6a-8a89-f2851244546f.sql \
+            -f supabase/tests/outcome_agent_deliverables.sql
+
+      - name: Re-apply both migrations to prove they are idempotent
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/migrations/20260810010000_outcome_agent_deliverables_and_telemetry.sql \
+            -f supabase/migrations/20260810073202_359cb551-bab0-4c6a-8a89-f2851244546f.sql
+
+  edge-function-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check the Outcome Agent runtime and its shared modules
+        id: deno-check
+        shell: bash
+        run: |
+          set +e
+          {
+            deno check supabase/functions/_shared/agentObservation.ts
+            deno check supabase/functions/_shared/agentControls.ts
+            deno check supabase/functions/_shared/agentModel.ts
+            deno check supabase/functions/_shared/agentObjective.ts
+            deno check supabase/functions/outcome-agent-runtime/index.ts
+            deno check supabase/functions/compile-agent-contract/index.ts
+            deno check supabase/functions/capability-registry/index.ts
+          } > /tmp/deno-check.log 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "Deno type-check failed. Diagnostic log will be uploaded."
+            cat /tmp/deno-check.log
+            exit "$status"
+          fi
+          cat /tmp/deno-check.log
+
+      - name: Upload type-check diagnostics
+        if: failure() && steps.deno-check.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: outcome-agent-deno-check
+          path: /tmp/deno-check.log
+          if-no-files-found: ignore
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Test the agent's decision and disclosure logic
+        run: >-
+          bunx vitest run
+          supabase/functions/_shared/agentObservation.test.ts
+          supabase/functions/_shared/agentControls.test.ts
+          supabase/functions/_shared/agentObjective.test.ts
+          src/types/outcomeAgentNode.test.ts
+          src/lib/agentic

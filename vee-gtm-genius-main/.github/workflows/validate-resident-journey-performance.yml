@@ -1,0 +1,62 @@
+name: Validate resident journey performance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/publicServices/ResidentJourneyPerformancePanel.tsx'
+      - 'src/components/publicServices/ServiceResidentExperienceEditor.tsx'
+      - 'src/hooks/useResidentJourneyPerformance.ts'
+      - 'supabase/migrations/*resident_journey_performance*.sql'
+      - 'supabase/tests/resident_journey_performance.sql'
+      - 'supabase/tests/fixtures/resident_journey_performance_schema.sql'
+      - '.github/workflows/validate-resident-journey-performance.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Build live performance UI
+        run: bun run build
+
+  database-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Prove metrics are derived from runtime events
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/tests/fixtures/resident_journey_performance_schema.sql \
+            -f supabase/migrations/20260809193000_resident_journey_performance.sql \
+            -f supabase/tests/resident_journey_performance.sql

@@ -1,0 +1,36 @@
+name: Outcome Agent caller audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'supabase/functions/**'
+      - 'scripts/reconcile_outcome_agent_final.py'
+      - '.github/workflows/outcome-agent-caller-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Locate agent function callers and Clerk token plumbing
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '=== Supabase function invocations ==='
+          grep -RInE "functions\.invoke|/functions/v1/" src supabase/functions \
+            --include='*.ts' --include='*.tsx' | \
+            grep -E "capability-registry|compile-agent-contract|agent-contracts|simulate-outcome-agent|agent-approval|agent-operations|export-agent-evidence|execute-agent-capability|invoke-procedure-capability|outcome-agent-runtime|star-executor" || true
+          echo
+          echo '=== Clerk token access ==='
+          grep -RInE "getToken\(|session.*token|Clerk.*token|x-clerk" src \
+            --include='*.ts' --include='*.tsx' || true
+          echo
+          echo '=== Agent hooks and services ==='
+          find src -type f \( -iname '*agent*' -o -iname '*capability*' \) | sort

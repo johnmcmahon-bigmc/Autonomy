@@ -1,0 +1,59 @@
+.resident-activity {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+  height: 48px;
+  padding: 0 18px;
+  overflow: hidden;
+  border-radius: 18px 18px 18px 6px;
+}
+
+.resident-activity__mark {
+  position: relative;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+}
+
+.resident-activity__label {
+  position: relative;
+  z-index: 2;
+  font-size: 13px;
+  font-weight: 700;
+  animation: resident-activity-label 200ms ease;
+}
+
+.resident-activity__wave {
+  position: absolute;
+  inset: -20%;
+  width: 42%;
+  transform: translateX(-180%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(87, 195, 124, 0.08),
+    rgba(87, 195, 124, 0.30),
+    rgba(255, 255, 255, 0.70),
+    rgba(87, 195, 124, 0.14),
+    transparent
+  );
+  filter: blur(2px);
+  animation: resident-activity-wave 1.45s ease-in-out infinite;
+}
+
+@keyframes resident-activity-wave {
+  to { transform: translateX(430%) skewX(-18deg); }
+}
+
+@keyframes resident-activity-label {
+  from { opacity: 0.35; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resident-activity__wave { display: none; }
+  .resident-activity__label { animation: none; }
+}

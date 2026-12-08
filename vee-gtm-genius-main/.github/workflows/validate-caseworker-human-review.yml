@@ -1,0 +1,90 @@
+name: Validate caseworker human review
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*caseworker_human_review.sql'
+      - 'supabase/tests/caseworker_human_review.sql'
+      - 'supabase/tests/fixtures/caseworker_human_review_schema.sql'
+      - 'src/hooks/useServiceCases.ts'
+      - 'src/pages/publicServices/CasesList.tsx'
+      - 'src/pages/publicServices/CaseworkerConsole.tsx'
+      - 'src/pages/publicServices/ServiceAreaSettings.tsx'
+      - 'src/pages/publicServices/ServiceAreaShell.tsx'
+      - '.github/workflows/validate-caseworker-human-review.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Resolve case-core dependency
+        run: |
+          set -euo pipefail
+          if git show origin/main:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/case-core.sql 2>/dev/null; then
+            git show origin/main:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/case-core-fixture.sql
+          else
+            git fetch origin feature/autonomy-case-core:refs/remotes/origin/feature/autonomy-case-core
+            git show origin/feature/autonomy-case-core:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/case-core.sql
+            git show origin/feature/autonomy-case-core:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/case-core-fixture.sql
+          fi
+      - name: Apply review migration and regression tests
+        id: db-tests
+        shell: bash
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f /tmp/case-core-fixture.sql \
+            -f /tmp/case-core.sql \
+            -f supabase/tests/fixtures/caseworker_human_review_schema.sql \
+            -f supabase/migrations/20260724140000_caseworker_human_review.sql \
+            -f supabase/tests/caseworker_human_review.sql \
+            > /tmp/caseworker-review-db.log 2>&1
+          status=$?
+          cat /tmp/caseworker-review-db.log
+          exit "$status"
+      - name: Upload database diagnostics
+        if: failure() && steps.db-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: caseworker-review-db-diagnostics
+          path: /tmp/caseworker-review-db.log
+          retention-days: 1
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build

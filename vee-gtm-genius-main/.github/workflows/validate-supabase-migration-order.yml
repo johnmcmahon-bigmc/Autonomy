@@ -1,0 +1,63 @@
+name: Supabase migration order
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-order:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reject migrations older than the base migration frontier
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+
+          max_base_version="$({
+            git ls-tree -r --name-only "$BASE_SHA" -- supabase/migrations \
+              | sed -nE 's#^supabase/migrations/([0-9]{14})_.*\.sql$#\1#p'
+          } | sort | tail -n 1)"
+
+          if [[ -z "$max_base_version" ]]; then
+            echo "No timestamped migrations found on the base branch; nothing to validate."
+            exit 0
+          fi
+
+          echo "Base migration frontier: $max_base_version"
+          failed=0
+
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            name="$(basename "$file")"
+            version="${name%%_*}"
+
+            if [[ ! "$version" =~ ^[0-9]{14}$ ]]; then
+              echo "::error file=$file::Migration filename must start with a 14-digit UTC timestamp (YYYYMMDDHHMMSS)."
+              failed=1
+              continue
+            fi
+
+            if [[ "$version" < "$max_base_version" || "$version" == "$max_base_version" ]]; then
+              echo "::error file=$file::New migration $version is not later than the base migration frontier $max_base_version. Use a fresh current timestamp so normal forward-only deployments cannot skip the migration."
+              failed=1
+            fi
+          done < <(
+            git diff --name-status "$BASE_SHA"...HEAD -- supabase/migrations \
+              | awk '$1 == "A" { print $2 }'
+          )
+
+          if [[ "$failed" -ne 0 ]]; then
+            exit 1
+          fi
+
+          echo "All newly added migrations are forward-only."

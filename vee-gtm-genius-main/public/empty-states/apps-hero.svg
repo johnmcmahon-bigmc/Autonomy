@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none">
+  <defs>
+    <radialGradient id="appsBg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#C7BEFF" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#F8F8FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="appsVee" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E1DBFF"/>
+      <stop offset="50%" stop-color="#A99CFF"/>
+      <stop offset="100%" stop-color="#594CE8"/>
+    </linearGradient>
+    <linearGradient id="appsRing" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E1DBFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#A99CFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#E1DBFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="appsTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#E1DBFF" stop-opacity="0.7"/>
+    </linearGradient>
+    <filter id="appsGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="appsSoft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="480" height="360" fill="url(#appsBg)"/>
+  <g transform="translate(240 180)">
+    <ellipse rx="190" ry="60" fill="none" stroke="url(#appsRing)" stroke-width="1.4" opacity="0.8"/>
+    <ellipse rx="170" ry="50" fill="none" stroke="url(#appsRing)" stroke-width="1" opacity="0.6" transform="rotate(20)"/>
+    <ellipse rx="200" ry="80" fill="none" stroke="url(#appsRing)" stroke-width="1" opacity="0.45" transform="rotate(-15)"/>
+    <circle r="3" fill="#FFFFFF" cx="186" cy="0"/>
+    <circle r="2" fill="#FFFFFF" cx="-186" cy="0"/>
+    <circle r="2" fill="#FFFFFF" cx="0" cy="-58"/>
+  </g>
+  <g filter="url(#appsGlow)">
+    <circle cx="240" cy="180" r="46" fill="url(#appsTile)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <circle cx="240" cy="180" r="38" fill="#FFFFFF" fill-opacity="0.55"/>
+    <path d="M222 162 L240 198 L258 162 L250 162 L240 184 L230 162 Z" fill="url(#appsVee)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+  <g filter="url(#appsSoft)">
+    <circle cx="120" cy="120" r="22" fill="url(#appsTile)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <path d="M114 110 a8 8 0 1 1 0 16 a8 8 0 1 1 0 -16 m4 -4 l8 14 m -2 12 l 4 -8" stroke="#FF7A59" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="118" cy="108" r="2" fill="#FF7A59"/>
+    <circle cx="128" cy="124" r="2" fill="#FF7A59"/>
+  </g>
+  <g filter="url(#appsSoft)">
+    <circle cx="360" cy="115" r="22" fill="url(#appsTile)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <rect x="349" y="105" width="3" height="20" fill="#4A154B"/>
+    <rect x="357" y="105" width="3" height="20" fill="#36C5F0"/>
+    <rect x="365" y="105" width="3" height="20" fill="#2EB67D"/>
+    <rect x="349" y="113" width="20" height="3" fill="#ECB22E"/>
+  </g>
+  <g filter="url(#appsSoft)">
+    <circle cx="76" cy="220" r="22" fill="url(#appsTile)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <path d="M68 210 L84 210 L84 226 L76 232 L68 226 Z" fill="#5E6AD2"/>
+    <circle cx="76" cy="218" r="3" fill="#FFFFFF"/>
+  </g>
+  <g filter="url(#appsSoft)">
+    <circle cx="404" cy="220" r="22" fill="url(#appsTile)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <path d="M398 210 L398 230 L410 230 L410 218 L398 218 Z" fill="#181717"/>
+  </g>
+  <g filter="url(#appsSoft)">
+    <circle cx="148" cy="290" r="20" fill="url(#appsTile)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <rect x="140" y="282" width="16" height="16" rx="2" fill="#000000"/>
+    <text x="148" y="294" font-family="system-ui" font-size="11" font-weight="800" fill="#FFFFFF" text-anchor="middle">N</text>
+  </g>
+  <g filter="url(#appsSoft)">
+    <circle cx="332" cy="295" r="20" fill="url(#appsTile)" stroke="#FFFFFF" stroke-opacity="0.8"/>
+    <path d="M324 287 L340 287 L340 303 L332 303 Z" fill="#0052CC"/>
+    <path d="M324 287 L332 295 L324 303 Z" fill="#2684FF"/>
+  </g>
+  <g opacity="0.9">
+    <circle cx="60" cy="60" r="2.5" fill="#FFFFFF"/>
+    <circle cx="430" cy="60" r="2" fill="#FFFFFF"/>
+    <circle cx="240" cy="76" r="2" fill="#FFFFFF"/>
+    <circle cx="60" cy="300" r="2" fill="#FFFFFF"/>
+    <circle cx="420" cy="300" r="2.5" fill="#FFFFFF"/>
+    <path d="M232 60 L236 64 L232 68 L228 64 Z M234 56 L234 72 M226 64 L242 64" stroke="#A99CFF" stroke-width="0.8" opacity="0.7"/>
+  </g>
+</svg>

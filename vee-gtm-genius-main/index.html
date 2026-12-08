@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Made Tech Autonomy | Autonomous Public Services</title>
+    <meta name="description" content="A governed service operating layer for public services, combining one conversational front door with auditable execution across systems, policy and teams." />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+
+    <!-- Preload the dashboard backdrop so it paints in one frame instead of stuttering in
+         after the JS hydrates. fetchpriority hints to the browser to fetch it ahead of
+         lower-priority assets. -->
+    <link rel="preload" as="image" href="/bg-gradient.svg" type="image/svg+xml" fetchpriority="high" />
+
+    <!-- Google Fonts — Plus Jakarta Sans (primary) + display serifs -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Noto+Serif:ital,wght@0,100..900;1,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+    <meta property="og:title" content="Made Tech Autonomy | Autonomous Public Services" />
+    <meta property="og:description" content="A governed service operating layer for public services, combining one conversational front door with auditable execution across systems, policy and teams." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://veehq.com/" />
+    <link rel="canonical" href="https://veehq.com/" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Made Tech Autonomy | Autonomous Public Services" />
+    <meta name="twitter:description" content="A governed service operating layer for public services, combining one conversational front door with auditable execution across systems, policy and teams." />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Vee",
+            "url": "https://veehq.com",
+            "logo": "https://veehq.com/lovable-uploads/Vee_logo-color.svg",
+            "sameAs": ["https://www.linkedin.com/company/vee-gtm"]
+          },
+          {
+            "@type": "WebSite",
+            "name": "Vee | Agents for GTM",
+            "url": "https://veehq.com"
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body style="background-color: #fafafa;">
+    <div id="vee-splash" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#fafafa;transition:opacity .4s ease">
+      <svg width="120" height="80" viewBox="0 0 92 52" fill="none" xmlns="http://www.w3.org/2000/svg" style="animation:vee-pulse 1.8s ease-in-out infinite">
+        <path d="M0,50.877 L30.767,4.84 L61.532,50.877 L0,50.877 Z" fill="#8CC641" fill-opacity="0.6"/>
+        <path d="M30.767,50.877 L61.532,4.84 L92.299,50.877 L30.767,50.877 Z" fill="#40C842" fill-opacity="0.9"/>
+      </svg>
+      <style>@keyframes vee-pulse{0%,100%{opacity:.4;transform:scale(.95)}50%{opacity:1;transform:scale(1)}}</style>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>new MutationObserver(function(m,o){if(document.getElementById('root')?.children.length){var s=document.getElementById('vee-splash');if(s){s.style.opacity='0';setTimeout(function(){s.remove()},400);o.disconnect()}}}).observe(document.getElementById('root'),{childList:true})</script>
+  </body>
+</html>

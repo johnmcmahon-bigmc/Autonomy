@@ -1,0 +1,1333 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Progress bar slide animation for HubSpot sync */
+@keyframes progress-slide {
+  0%   { width: 0%;   margin-left: 0%; }
+  50%  { width: 60%;  margin-left: 20%; }
+  100% { width: 0%;   margin-left: 100%; }
+}
+.animate-progress-slide {
+  animation: progress-slide 2s ease-in-out infinite;
+}
+
+/* RunningDots — three circles cycling through Vee purples to indicate an
+   in-flight agent execution. Used in StarListPanel for `running` and
+   `awaiting_async` statuses. Negative animation-delays stagger the three
+   circles so at any given moment they show all three palette colours. */
+@keyframes vee-running-dot-cycle {
+  0%, 100% { fill: #E1DBFF; }
+  33%      { fill: #A98FFF; }
+  66%      { fill: #594CE8; }
+}
+.vee-running-dot {
+  animation: vee-running-dot-cycle 1.5s ease-in-out infinite;
+}
+.vee-running-dot-1 { animation-delay: 0s; }
+.vee-running-dot-2 { animation-delay: -0.5s; }
+.vee-running-dot-3 { animation-delay: -1s; }
+@media (prefers-reduced-motion: reduce) {
+  .vee-running-dot { animation: none; fill: #594CE8; }
+}
+
+/* Teal variant — Made Tech / public services surfaces. */
+@keyframes mt-running-dot-cycle {
+  0%, 100% { fill: #CFE7E3; }
+  33%      { fill: #5FA79F; }
+  66%      { fill: #0F766E; }
+}
+.mt-running-dots .vee-running-dot {
+  animation-name: mt-running-dot-cycle;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-running-dots .vee-running-dot { animation: none; fill: #0F766E; }
+}
+
+
+/* Vee Design System — Clean, minimal, Agento-inspired */
+
+@layer base {
+  :root {
+    /* Core palette — clean whites and subtle grays */
+    --background: 0 0% 98%;
+    /* #323052 — DS §3.1 canonical text. `245 26% 25%` computes to #322f50
+       (off by one on the green channel), which reads a hair cooler than
+       the design token. Fixed to `244 26% 25.5%` so `hsl(var(--foreground))`
+       resolves exactly to #323052 across every surface. */
+    --foreground: 244 26% 25.5%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 244 26% 25.5%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 244 26% 25.5%;
+
+    /* Primary — Vee indigo */
+    --primary: 245 77% 60%;
+    --primary-hover: 245 77% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary */
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 245 26% 25%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 244 21% 49%;
+
+    --accent: 220 14% 96%;
+    --accent-foreground: 245 26% 25%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 245 77% 60%;
+
+    --radius: 0.5rem;
+
+    /* ── Corporate palette (single source of truth) ─────────────────────── */
+    --corp-black:         218 24% 9%;   /* #10141A */
+    --corp-accent:        247 78% 60%;  /* #594CE8 */
+    --corp-violet-black:  245 26% 25%;  /* #323052 */
+    --corp-violet-dark:   244 22% 35%;  /* #46446C */
+    --corp-violet-dark3:  244 21% 49%;  /* #676597 */
+    --corp-violet-gray:   240 26% 83%;  /* #C7C7DF */
+    --corp-violet-gray2:  246 16% 63%;  /* #918EB1 */
+    --corp-violet-light:  254 100% 93%; /* #E1DBFF */
+    --corp-violet-white2: 252 75% 97%;  /* #F5F3FF */
+    --corp-violet-white:  240 100% 99%; /* #F8F8FF */
+    --corp-blu:           213 85% 35%;  /* #0D4BA8 */
+    --corp-light-blu:     210 100% 96%; /* #ECF5FF */
+
+    /* Health gradient stops (0-25 / 25-50 / 50-75 / 75-100) */
+    --health-low-1:  0 72% 45%;   /* #C91E1C */
+    --health-low-2:  31 87% 63%;  /* #594CE8 */
+    --health-mid-1:  99 65% 63%;  /* #8bde62 */
+    --health-mid-2:  50 84% 69%;  /* #594CE8 */
+    --health-mid-3:  30 85% 62%;  /* #f09c4c */
+    --health-high-1: 160 47% 55%; /* #52c49d */
+    --health-high-2: 90 64% 63%;  /* #8bde62 */
+    --health-high-3: 60 60% 63%;  /* #cedc65 */
+    --health-max-1:  132 50% 63%; /* #73cd85 */
+    --health-max-2:  158 74% 57%; /* #3de09f */
+
+    /* Sidebar — light, clean */
+    --sidebar-background: 0 0% 100% / 0;
+    --sidebar-foreground: 245 26% 25%;
+    --sidebar-primary: 245 77% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 245 26% 25%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 245 77% 60%;
+
+    /* Vee semantic */
+    --vee-text: 245 26% 25%;
+    --vee-text-muted: 244 21% 49%;
+    --vee-text-sidebar: 244 21% 49%;
+
+    /* Card effects — subtle */
+    --card-shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.04), 0 1px 2px -1px hsl(0 0% 0% / 0.04);
+    --card-shadow-lg: 0 4px 6px -1px hsl(0 0% 0% / 0.05), 0 2px 4px -2px hsl(0 0% 0% / 0.05);
+
+    /* Transitions */
+    --transition-smooth: all 0.2s ease;
+    --transition-fast: all 0.15s ease;
+
+    /* ── Motion system (Design System §27) ─────────────────────────────
+       Durations and easings surfaced as CSS vars so Tailwind utilities,
+       inline CSS, and framer-motion `transition={{ duration: ... }}`
+       values all resolve from the same source. When `prefers-reduced-
+       motion: reduce` is set (see §27.3), the duration vars below are
+       re-declared to `0ms` globally — any animation that reads them
+       becomes instant without per-component logic. */
+    --motion-duration-instant: 0ms;
+    --motion-duration-xs:      120ms;
+    --motion-duration-sm:      180ms;
+    --motion-duration-md:      240ms;
+    --motion-duration-lg:      320ms;
+    --motion-duration-xl:      480ms;
+
+    --motion-ease-standard:  cubic-bezier(0.2, 0.8, 0.2, 1);
+    --motion-ease-enter:     cubic-bezier(0,   0,   0.2, 1);
+    --motion-ease-exit:      cubic-bezier(0.4, 0,   1,   1);
+    --motion-ease-emphasize: cubic-bezier(0.2, 0,   0,   1);
+
+    /* Mission Visual Language */
+    --mission-vision: 279 100% 65%;
+    --mission-mission: 217 91% 60%;
+    --mission-objective: 142 69% 58%;
+    --mission-key-result: 47 96% 89%;
+    --mission-initiative: 221 83% 53%;
+    --mission-epic: 262 83% 58%;
+    --mission-milestone: 25 95% 53%;
+    --mission-task: 159 65% 42%;
+    --mission-activity: 200 98% 39%;
+    --mission-event: 339 81% 52%;
+    --mission-gtm: 31 81% 56%;
+    
+    /* Status Colors */
+    --status-on-track: 142 76% 36%;
+    --status-at-risk: 48 96% 53%;
+    --status-off-track: 0 84% 60%;
+    --status-completed: 142 69% 58%;
+    --status-not-started: 220 13% 91%;
+    --status-cancelled: 220 9% 46%;
+
+    /* Navigation */
+    --nav-background: 0 0% 100%;
+    --nav-foreground: 245 26% 25%;
+    --nav-border: 220 13% 91%;
+
+    /* Onboarding */
+    --onboarding-bg: linear-gradient(135deg, hsl(0 0% 100%), hsl(220 14% 98%));
+
+    /* Liquid glass */
+    --glass-surface: 0 0% 100%;
+    --glass-surface-strong: 0 0% 100%;
+    --glass-border-highlight: 0 0% 100%;
+    --glass-border-soft: 240 29% 84%;
+    --glass-shadow: 238 25% 42%;
+  }
+
+  /* ── Public Sector demo mode ────────────────────────────────────────────
+     Flipped on <html data-mode="public_sector"> by useWorkspaceMode.
+     Overrides the brand accent tokens so primary buttons, active nav rows,
+     focus rings and chips shift from Vee magenta/indigo to GOV.UK-adjacent
+     teal. Purely a token swap — no component changes required. */
+  [data-mode="public_sector"] {
+    /* Global chrome — pale-green wash instead of the default indigo/violet */
+    --background: 140 40% 97%;
+    --secondary: 150 35% 94%;
+    --muted: 150 30% 94%;
+    --accent: 150 35% 94%;
+    --border: 150 20% 88%;
+    --input: 150 20% 88%;
+
+    /* Text — shift the violet foreground family to a deep slate-teal so nav
+       labels, card titles and button text stop reading as purple. */
+    --foreground:           158 30% 18%;
+    --card-foreground:      158 30% 18%;
+    --popover-foreground:   158 30% 18%;
+    --secondary-foreground: 158 30% 18%;
+    --accent-foreground:    158 84% 20%;
+    --muted-foreground:     158 15% 40%;
+    --sidebar-foreground:   158 30% 18%;
+    --sidebar-accent-foreground: 158 84% 20%;
+    --vee-text:             158 30% 18%;
+    --vee-text-muted:       158 15% 40%;
+    --vee-text-sidebar:     158 20% 30%;
+
+    /* Brand accent → Made Tech / GDS-adjacent deep green (#065F46) */
+    --primary: 158 84% 20%;
+    --primary-hover: 158 84% 16%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 158 84% 26%;
+
+    /* Every surface that was tied to the corp-violet family shifts to the
+       same green so the whole shell (active nav row, chips, pills, hover
+       states, health rings) tracks the mode without touching components. */
+    --corp-accent:        158 84% 20%;   /* #065F46 — active icon + text */
+    --corp-violet-black:  158 60% 15%;   /* was #323052 */
+    --corp-violet-dark:   158 40% 25%;
+    --corp-violet-dark3:  158 25% 40%;   /* inactive nav */
+    --corp-violet-gray:   150 30% 82%;
+    --corp-violet-gray2:  150 22% 62%;
+    --corp-violet-light:  150 55% 88%;   /* soft green hover wash */
+    --corp-violet-white2: 150 55% 95%;   /* active-row background */
+    --corp-violet-white:  150 60% 98%;
+
+    --sidebar-background: 150 55% 98% / 0;
+    --sidebar-primary: 158 84% 20%;
+    --sidebar-ring: 158 84% 26%;
+    --sidebar-accent: 150 35% 94%;
+  }
+
+  /* In Public Sector demo mode, hide the violet aurora blobs AND the
+     lilac SVG backdrop so the shell reads as a clean pale-green wash. */
+  [data-mode="public_sector"] .aurora-drift { display: none; }
+  [data-mode="public_sector"] img[src="/bg-gradient.svg"] { display: none !important; }
+
+  /* Holistic icon/button colour rule for Public Sector mode:
+     inactive = slate-violet neutral (#676597), active/hover = Made Tech teal (#0F766E). */
+  [data-mode="public_sector"] {
+    --muted-foreground: 242 21% 49%;    /* #676597 */
+    --vee-text-muted:   242 21% 49%;
+    --corp-violet-dark3: 242 21% 49%;
+  }
+  [data-mode="public_sector"] button:not(:disabled):hover svg,
+  [data-mode="public_sector"] a:hover svg {
+    color: #0F766E;
+  }
+  [data-mode="public_sector"] [aria-current="page"],
+  [data-mode="public_sector"] [aria-current="page"] svg,
+  [data-mode="public_sector"] [data-active="true"],
+  [data-mode="public_sector"] [data-active="true"] svg,
+  [data-mode="public_sector"] [aria-selected="true"],
+  [data-mode="public_sector"] [aria-selected="true"] svg {
+    color: #0F766E;
+  }
+
+  /* .ds-liquid-glass-primary/.ds-liquid-glass-btn hardcode the violet
+     gradient as a literal colour rather than referencing --primary/
+     --corp-accent, so the CSS variable overrides above never reach the
+     canonical primary CTA or the outline button's hover fill — every
+     "Save"/primary button stayed violet in Public Sector mode even once
+     the tokens above were fixed to teal. Override the literal gradients
+     directly here instead. */
+  [data-mode="public_sector"] .ds-liquid-glass-primary {
+    background: #0F766E;
+  }
+  [data-mode="public_sector"] .ds-liquid-glass-primary::before {
+    background: #0B5C56;
+  }
+  [data-mode="public_sector"] .ds-liquid-glass-btn:hover {
+    background: linear-gradient(135deg, rgb(14 117 144), rgb(14 117 144 / 78%));
+  }
+
+  .dark {
+    --background: 222 84% 5%;
+    --foreground: 210 40% 98%;
+    --card: 218 23% 10%;
+    --card-foreground: 220 14% 96%;
+    --popover: 218 23% 10%;
+    --popover-foreground: 220 14% 96%;
+    --primary: 245 77% 60%;
+    --primary-hover: 245 77% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217 33% 18%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 18%;
+    --muted-foreground: 215 20% 75%;
+    --accent: 217 33% 18%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 18%;
+    --input: 217 33% 18%;
+    --ring: 213 27% 84%;
+    --sidebar-background: 222 84% 5%;
+    --sidebar-foreground: 240 5% 96%;
+    --sidebar-primary: 224 76% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 4% 16%;
+    --sidebar-accent-foreground: 240 5% 96%;
+    --sidebar-border: 240 4% 16%;
+    --sidebar-ring: 217 91% 60%;
+
+    --vee-text: 210 40% 98%;
+    --vee-text-muted: 215 20% 75%;
+    --vee-text-sidebar: 215 20% 75%;
+
+    --card-shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.2);
+    --card-shadow-lg: 0 4px 6px -1px hsl(0 0% 0% / 0.3);
+
+    --mission-vision: 279 100% 70%;
+    --mission-mission: 217 91% 65%;
+    --mission-objective: 142 69% 63%;
+    --mission-key-result: 47 96% 94%;
+    --mission-initiative: 221 83% 58%;
+    --mission-epic: 262 83% 63%;
+    --mission-milestone: 25 95% 58%;
+    --mission-task: 159 65% 47%;
+    --mission-activity: 200 98% 44%;
+    --mission-event: 339 81% 57%;
+    --mission-gtm: 31 81% 61%;
+
+    --status-on-track: 142 76% 41%;
+    --status-at-risk: 48 96% 58%;
+    --status-off-track: 0 84% 65%;
+    --status-completed: 142 69% 63%;
+    --status-not-started: 220 13% 96%;
+    --status-cancelled: 220 9% 51%;
+
+    --glass-surface: 224 36% 18%;
+    --glass-surface-strong: 223 33% 24%;
+    --glass-border-highlight: 220 35% 38%;
+    --glass-border-soft: 222 21% 13%;
+    --glass-shadow: 222 40% 4%;
+
+    /* Corporate palette — unchanged in dark mode (brand colors) */
+    --corp-black:         218 24% 9%;
+    --corp-accent:        247 78% 60%;
+    --corp-violet-black:  245 26% 25%;
+    --corp-violet-dark:   244 22% 35%;
+    --corp-violet-dark3:  244 21% 49%;
+    --corp-violet-gray:   240 26% 83%;
+    --corp-violet-gray2:  246 16% 63%;
+    --corp-violet-light:  254 100% 93%;
+    --corp-violet-white2: 252 75% 97%;
+    --corp-violet-white:  240 100% 99%;
+    --corp-blu:           213 85% 35%;
+    --corp-light-blu:     210 100% 96%;
+
+    --health-low-1:  0 72% 45%;
+    --health-low-2:  31 87% 63%;
+    --health-mid-1:  99 65% 63%;
+    --health-mid-2:  50 84% 69%;
+    --health-mid-3:  30 85% 62%;
+    --health-high-1: 160 47% 55%;
+    --health-high-2: 90 64% 63%;
+    --health-high-3: 60 60% 63%;
+    --health-max-1:  132 50% 63%;
+    --health-max-2:  158 74% 57%;
+  }
+}
+
+/* ── Liquid-glass surface (DS §8.7) ───────────────────────────────────
+   Canonical glassmorphic treatment shared by dropdown/menu content
+   panels and Secondary Outline buttons (New team, Rename, Delete, etc).
+   Defining it once as a utility keeps the spec in one place — QA round
+   6 locked the exact shadow stack; scattering those inline across 10+
+   call-sites means the next tweak is a scavenger hunt. Don't inline
+   these values; reach for this class instead. */
+.ds-liquid-glass {
+  backdrop-filter: blur(28px) saturate(200%) brightness(1.02);
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(1.02);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.42));
+  box-shadow:
+    rgba(89, 76, 232, 0.18) 0px 12px 32px -8px,
+    rgba(89, 76, 232, 0.08) 0px 4px 12px -2px,
+    rgba(255, 255, 255, 0.55) 0 1px 0 inset,
+    rgba(89, 76, 232, 0.06) 0 -1px 0 inset,
+    rgba(255, 255, 255, 0.22) -1px -1px inset;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* ── Liquid-glass button variant ─────────────────────────────────────
+   Same glass surface as `.ds-liquid-glass` at rest, but on hover the
+   background morphs into the brand-accent purple gradient. Kept as a
+   distinct class from `.ds-liquid-glass` so static surfaces (dropdown
+   panels, role badges) don't accidentally inherit the button hover —
+   dropdowns must not flash purple when the pointer is over them.
+
+   The hover sets `background` (shorthand) which wins over any
+   Tailwind `hover:bg-*` that a consumer tries to layer on — that's
+   intentional: the whole point of the class is one consistent hover.
+   Color-only overrides (e.g. `hover:text-destructive` on the Delete
+   button) still work because we don't force `color` here — let the
+   outline variant's `hover:text-white` handle the default, and any
+   destructive override from a consumer wins via tailwind-merge. */
+.ds-liquid-glass-btn {
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.42));
+  box-shadow:
+    rgba(0, 0, 0, 0.07) 0px 24px 48px -20px,
+    rgba(0, 0, 0, 0.05) 0px 8px 18px -12px,
+    rgba(255, 255, 255, 0.92) 1px 1px inset,
+    rgba(255, 255, 255, 0.22) -1px -1px inset;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition:
+    background 0.3s cubic-bezier(0.4, 0, 1, 1),
+    color 0.3s cubic-bezier(0.4, 0, 1, 1);
+}
+.ds-liquid-glass-btn:hover {
+  background: linear-gradient(135deg, rgb(92 73 232), rgb(92 73 232 / 78%));
+}
+
+/* ── Liquid-glass PRIMARY button (DS §4.1) ────────────────────────────
+   Canonical primary CTA across the app. At rest: violet → near-black
+   diagonal gradient with the same blur/saturate/shadow stack as the
+   secondary glass surface. On hover, a darker gradient (#323052 →
+   #10141A) wipes in diagonally from the bottom-left corner to the
+   top-right via a ::before overlay that animates its `clip-path`.
+   The host needs `position: relative` + `overflow: hidden` so the
+   wipe is clipped to the pill radius. Text/icons stay white throughout. */
+.ds-liquid-glass-primary {
+  position: relative;
+  overflow: hidden;
+  /* Establish a new stacking context so the ::before wipe sits behind
+     direct text nodes (which can't take z-index on their own). */
+  isolation: isolate;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  /* QA: flat brand fill, no gradient, no white hairline border. A single
+     soft teal-tinted lift replaces the old multi-layer glass shadow. */
+  background: #594ce8;
+  box-shadow: 0 8px 20px #0f7a5938;
+  border: none;
+  color: #ffffff;
+  transition:
+    color 0.3s cubic-bezier(0.4, 0, 1, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 1, 1);
+}
+.ds-liquid-glass-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #323052, #10141A);
+  /* Start fully clipped at the bottom-left corner. On hover the radius
+     expands past the diagonal so the dark fill sweeps up to top-right. */
+  clip-path: circle(0% at 0% 100%);
+  transition: clip-path 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: -1;
+}
+.ds-liquid-glass-primary:hover::before {
+  clip-path: circle(150% at 0% 100%);
+}
+/* Keep label + icon above the wipe overlay. */
+.ds-liquid-glass-primary > * {
+  position: relative;
+  z-index: 1;
+}
+/* Text and icons stay white in every state, including Public Sector mode
+   where the global rule tints hovered button icons teal. */
+.ds-liquid-glass-primary,
+.ds-liquid-glass-primary:hover,
+.ds-liquid-glass-primary:hover svg,
+[data-mode="public_sector"] .ds-liquid-glass-primary:not(:disabled):hover svg {
+  color: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-liquid-glass-primary::before {
+    transition: none;
+  }
+}
+
+/* TipTap Editor */
+.ProseMirror {
+  outline: none;
+  line-height: 1.6;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+  height: 0;
+}
+
+/* Dark mode: force white text in glass panels */
+.semantic-composer-dark .semantic-composer-editor,
+.semantic-composer-dark .semantic-composer-editor p,
+.semantic-composer-dark .semantic-composer-editor div,
+.semantic-composer-dark .semantic-composer-editor span:not([data-type="vee-pill"]),
+.semantic-composer-dark [contenteditable="true"],
+.semantic-composer-dark [contenteditable="true"] p,
+.semantic-composer-dark [contenteditable="true"] div,
+.semantic-composer-dark [contenteditable="true"] span:not([data-type="vee-pill"]) {
+  color: hsl(0 0% 100%) !important;
+  -webkit-text-fill-color: hsl(0 0% 100%) !important;
+}
+
+.semantic-composer-dark .semantic-composer-editor p.is-editor-empty:first-child::before,
+.semantic-composer-dark [contenteditable="true"] p.is-editor-empty:first-child::before {
+  color: hsl(0 0% 100% / 0.4) !important;
+  -webkit-text-fill-color: hsl(0 0% 100% / 0.4) !important;
+}
+
+/* Vee-Pill inline nodes */
+.ProseMirror [data-type="vee-pill"] {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  user-select: none;
+}
+
+.ProseMirror hr {
+  border: none;
+  border-top: 1px solid hsl(var(--border));
+  margin: 2rem 0;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  /* Global font — Plus Jakarta Sans (Google Fonts) */
+  * {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+  }
+
+  body {
+    @apply text-foreground;
+    font-size: 0.875rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: hsl(var(--background));
+  }
+
+  .dark body {
+    background-color: hsl(222 84% 5%);
+  }
+
+  /* Clean typography hierarchy */
+  h1 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: hsl(var(--foreground));
+    letter-spacing: -0.3px;
+  }
+
+  h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: hsl(var(--foreground));
+  }
+
+  h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: hsl(var(--foreground));
+  }
+
+  h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: hsl(var(--foreground));
+  }
+
+  p {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Resident experience owns its own colour system — never let the global
+     muted `p` colour above leak into its bubbles/cards. */
+  .resident-root p {
+    color: inherit;
+  }
+
+  /* When a parent explicitly sets a Tailwind text colour via arbitrary value
+     (e.g. text-[#F8F8FF] on dark chat bubbles), child <p> elements should
+     inherit — otherwise the global rule above wins and we get grey text on
+     dark backgrounds. The safe way is to opt paragraphs inside
+     coloured surfaces into inheritance explicitly. */
+
+  span {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  /* Clean card */
+  .modern-card {
+    @apply bg-card border border-border rounded-lg;
+    box-shadow: var(--card-shadow);
+  }
+
+  .modern-card-lg {
+    @apply bg-card border border-border rounded-lg;
+    box-shadow: var(--card-shadow-lg);
+  }
+
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+
+  /* Header */
+  header {
+    border: none !important;
+  }
+
+  /* Sidebar menu labels */
+  .menu-label {
+    font-size: 0.875rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+
+  /* DS §13 — Sidebar nav icons.
+     The rule is non-negotiable: only TWO colours land in the side
+     menu, and inactive ↔ active must track each other on every glyph
+     in lockstep with the row text colour.
+       Inactive: hsl(var(--corp-violet-dark3))   #676597
+       Active:   hsl(var(--corp-accent))         #594CE8
+                 row bg → hsl(var(--corp-violet-white2)) #F5F3FF
+     Authors who use lucide-react icons in the sidebar (which default
+     to `currentColor`) get the right colour automatically because we
+     also enforce the row text colour via Tailwind classes on the
+     trigger button. This rule is the safety net for icons that
+     hardcode a `color` prop. */
+  .sidebar [data-sidebar=menu-button] svg {
+    color: hsl(var(--corp-violet-dark3));
+  }
+
+  .sidebar [data-sidebar=menu-button][data-active=true] svg {
+    color: hsl(var(--corp-accent)) !important;
+  }
+
+  /* Badge variants */
+  .badge-warning {
+    background-color: hsl(39 100% 50%);
+  }
+
+  .badge-default {
+    background-color: hsl(220 14% 66% / 0.17);
+  }
+
+  .badge-danger {
+    background-color: hsl(348 80% 50%);
+  }
+
+  .badge-primary {
+    background: hsl(var(--primary));
+    color: white !important;
+  }
+
+  /* Buttons — font-size baseline only.
+     Radius is scoped to the shadcn Button component (see ui/button.tsx)
+     so native <button> elements (radio cards, select triggers, etc.) keep
+     their own local rounding (e.g. rounded-xl for selector cards). */
+  button {
+    font-size: 0.875rem;
+  }
+
+  /* Switch toggle — pill shape override */
+  button[role="switch"] {
+    border-radius: 20px !important;
+    font-size: inherit !important;
+  }
+
+  /* Primary background — keep 0.5rem for non-button surfaces, but let
+     buttons inherit the universal 40px rule above. */
+  .bg-primary:not([role="switch"]):not(button) {
+    background: hsl(var(--primary));
+    border-radius: 0.5rem !important;
+  }
+  button.bg-primary:not([role="switch"]) {
+    background: hsl(var(--primary));
+  }
+
+  /* DS §4 — Accent Contrast Rule (CRITICAL).
+     Any button whose resting OR hover background resolves to the
+     accent purple (`#594CE8` / `--primary` / `--corp-accent`) MUST
+     show white text + white SVG. The default Button variant already
+     pairs `bg-primary` with `text-primary-foreground`, but bespoke
+     Tailwind combos (e.g. `bg-primary` without `text-…`) routinely
+     forget the foreground token and ship dark labels on a dark fill.
+     This rule is the safety net: it forces white at the CSS layer so
+     the contract holds even when authors miss it.
+
+     Scoped to <button> + button-role elements so card surfaces using
+     `bg-primary/10` etc. for tints are unaffected. SVG inheritance
+     uses `currentColor` so it tracks the enforced text colour. */
+  button.bg-primary:not([role="switch"]),
+  button.bg-corp-accent:not([role="switch"]),
+  [role="button"].bg-primary:not([role="switch"]),
+  [role="button"].bg-corp-accent:not([role="switch"]) {
+    color: hsl(var(--primary-foreground)) !important;
+  }
+  button.bg-primary:not([role="switch"]) svg,
+  button.bg-corp-accent:not([role="switch"]) svg,
+  .ds-liquid-glass-primary svg,
+  [role="button"].bg-primary:not([role="switch"]) svg,
+  [role="button"].bg-corp-accent:not([role="switch"]) svg {
+    color: hsl(var(--primary-foreground));
+  }
+  /* DS icons (§23a) bake `stroke="#141417"` / `fill="#594CE8"` etc. directly
+     into the SVG so `currentColor` can't tint them. On a primary button's
+     dark gradient that means the glyph disappears into the fill. Override
+     stroke + fill at the CSS layer (presentation attributes have lower
+     specificity than CSS, so this wins without touching the icon source). */
+  button.bg-primary:not([role="switch"]) svg [stroke]:not([stroke="none"]),
+  button.bg-corp-accent:not([role="switch"]) svg [stroke]:not([stroke="none"]),
+  .ds-liquid-glass-primary svg [stroke]:not([stroke="none"]),
+  [role="button"].bg-primary:not([role="switch"]) svg [stroke]:not([stroke="none"]),
+  [role="button"].bg-corp-accent:not([role="switch"]) svg [stroke]:not([stroke="none"]) {
+    stroke: hsl(var(--primary-foreground));
+  }
+  button.bg-primary:not([role="switch"]) svg [fill]:not([fill="none"]),
+  button.bg-corp-accent:not([role="switch"]) svg [fill]:not([fill="none"]),
+  .ds-liquid-glass-primary svg [fill]:not([fill="none"]),
+  [role="button"].bg-primary:not([role="switch"]) svg [fill]:not([fill="none"]),
+  [role="button"].bg-corp-accent:not([role="switch"]) svg [fill]:not([fill="none"]) {
+    fill: hsl(var(--primary-foreground));
+  }
+  /* Hover variant: when hover lands on the accent fill, the text +
+     SVG flip to white in lockstep. Covers ghost / outline buttons
+     that promote to the accent on hover. */
+  button.hover\:bg-primary:not([role="switch"]):hover,
+  button.hover\:bg-corp-accent:not([role="switch"]):hover,
+  [role="button"].hover\:bg-primary:not([role="switch"]):hover,
+  [role="button"].hover\:bg-corp-accent:not([role="switch"]):hover {
+    color: hsl(var(--primary-foreground)) !important;
+  }
+  button.hover\:bg-primary:not([role="switch"]):hover svg,
+  button.hover\:bg-corp-accent:not([role="switch"]):hover svg,
+  [role="button"].hover\:bg-primary:not([role="switch"]):hover svg,
+  [role="button"].hover\:bg-corp-accent:not([role="switch"]):hover svg {
+    color: hsl(var(--primary-foreground));
+  }
+  button.hover\:bg-primary:not([role="switch"]):hover svg [stroke]:not([stroke="none"]),
+  button.hover\:bg-corp-accent:not([role="switch"]):hover svg [stroke]:not([stroke="none"]),
+  [role="button"].hover\:bg-primary:not([role="switch"]):hover svg [stroke]:not([stroke="none"]),
+  [role="button"].hover\:bg-corp-accent:not([role="switch"]):hover svg [stroke]:not([stroke="none"]) {
+    stroke: hsl(var(--primary-foreground));
+  }
+  button.hover\:bg-primary:not([role="switch"]):hover svg [fill]:not([fill="none"]),
+  button.hover\:bg-corp-accent:not([role="switch"]):hover svg [fill]:not([fill="none"]),
+  [role="button"].hover\:bg-primary:not([role="switch"]):hover svg [fill]:not([fill="none"]),
+  [role="button"].hover\:bg-corp-accent:not([role="switch"]):hover svg [fill]:not([fill="none"]) {
+    fill: hsl(var(--primary-foreground));
+  }
+
+  /* Tintable icon escape hatch — the canonical brand icons (DS §23a) bake
+     `fill="#594CE8"` and gradient fills into the SVG so `color`/`currentColor`
+     can't tint them. That's the right call for hero glyphs but breaks tab
+     navigation, where the icon must flip in lockstep with the row's active
+     state. Buttons that opt in via `data-tab-icon-tintable` get every non-
+     `none` fill rewritten to `currentColor` so the inactive→active colour
+     contract holds for every icon in the row, regardless of source. */
+  [data-tab-icon-tintable] svg [fill]:not([fill="none"]) {
+    fill: currentColor !important;
+  }
+  [data-tab-icon-tintable] svg [stroke]:not([stroke="none"]) {
+    stroke: currentColor !important;
+  }
+
+  .bg-muted {
+    background-color: hsl(var(--muted));
+    border-radius: 0.5rem;
+  }
+
+  /* Dashboard main content area — transparent so the app gradient shows
+     through. Scoped to sidebar wrapper so public pages (/, /agents, /horizons,
+     /dna, /pricing, /waitlist) can still set their own <main> backgrounds. */
+  .group\/sidebar-wrapper,
+  .group\/sidebar-wrapper main {
+    background: transparent !important;
+  }
+
+  /* Sidebar footer */
+  .sidebar [data-sidebar=footer] {
+    margin: 0.5rem;
+    padding: 0.5rem;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  /* Input borders */
+  .border-input {
+    border-color: hsl(var(--border));
+  }
+
+  /* Hover effects for cards */
+  .hover\:border-l-primary\/60:hover {
+    background: hsl(var(--primary) / 0.04) !important;
+  }
+
+  /* Modern CTA */
+  .modern-cta,
+  .glassmorphic-cta {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem !important;
+    background: hsl(var(--primary));
+    box-shadow: 0 2px 8px hsl(var(--primary) / 0.2);
+    color: hsl(var(--primary-foreground));
+    padding: 12px 24px !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+    border: none;
+  }
+
+  .modern-cta:hover,
+  .glassmorphic-cta:hover {
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.3);
+    transform: translateY(-1px) !important;
+  }
+
+  /* Glassmorphic panel — now a clean card */
+  .glassmorphic-panel {
+    @apply bg-card border border-border rounded-lg;
+    box-shadow: var(--card-shadow);
+  }
+
+  /* ── Vee Liquid Glass ─────────────────────────────────── */
+  .vee-liquid-surface,
+  .vee-glass,
+  .vee-glass-node,
+  .vee-glass-sidebar {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, hsl(var(--glass-surface-strong) / 0.78), hsl(var(--glass-surface) / 0.42));
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid hsl(var(--glass-border-soft) / 0.55);
+    box-shadow:
+      0 24px 48px -20px hsl(var(--glass-shadow) / 0.18),
+      0 8px 18px -12px hsl(var(--glass-shadow) / 0.12),
+      inset 1px 1px 0 hsl(var(--glass-border-highlight) / 0.92),
+      inset -1px -1px 0 hsl(var(--glass-border-soft) / 0.22);
+  }
+
+  .vee-liquid-surface::before,
+  .vee-glass::before,
+  .vee-glass-node::before,
+  .vee-glass-sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 1px 1px auto 1px;
+    height: 40%;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, hsl(var(--glass-border-highlight) / 0.45), transparent 80%);
+  }
+
+  .vee-glass,
+  .vee-liquid-surface {
+    border-radius: 28px;
+  }
+
+  .vee-glass-node {
+    border-radius: 28px;
+  }
+
+  .vee-glass-sidebar {
+    border-radius: 30px;
+    margin: 10px;
+    max-height: calc(100vh - 20px);
+  }
+
+  .vee-glass-badge {
+    background: transparent !important;
+    border: none !important;
+    padding-inline: 0 !important;
+  }
+
+  .vee-node-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 1rem;
+    background: hsl(var(--glass-surface-strong) / 0.72);
+    box-shadow: inset 0 1px 0 hsl(var(--glass-border-highlight) / 0.65);
+  }
+
+  .vee-node-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    background: hsl(var(--glass-surface-strong) / 0.34);
+    border: 1px solid hsl(var(--glass-border-soft) / 0.38);
+    color: hsl(var(--muted-foreground));
+    font-size: 10px;
+    line-height: 1;
+    padding: 0.35rem 0.6rem;
+  }
+
+  /* ── Transparent React Flow canvas ───────────────────── */
+  .react-flow.bg-background,
+  .react-flow .react-flow__background {
+    background-color: transparent !important;
+  }
+
+  /* ── React Flow handle / controls / minimap (no ! prefix) ── */
+  .react-flow .react-flow__handle {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-width: 2px;
+    border-color: hsl(var(--background));
+  }
+
+  .react-flow .react-flow__controls {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+
+  .react-flow .react-flow__controls button {
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+  }
+
+  .react-flow .react-flow__minimap {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.5rem;
+  }
+
+  /* SidebarInset transparent background */
+  .sidebar-inset-transparent {
+    background-color: transparent !important;
+  }
+
+  /* Animations */
+  @keyframes slide-in-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .animate-slide-in-up {
+    animation: slide-in-up 0.5s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.4s ease-out forwards;
+  }
+
+  .hover-scale {
+    transition: transform 0.2s ease;
+  }
+
+  .hover-scale:hover {
+    transform: scale(1.02);
+  }
+
+  /* Scrolling Animation for Integrations */
+  @keyframes scroll-x {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-200px * 13)); }
+  }
+
+  .animate-scroll-x {
+    animation: scroll-x 30s linear infinite;
+  }
+
+  .animate-scroll-x:hover {
+    animation-play-state: paused;
+  }
+
+  /* Typography helpers (legacy) — kept so existing callers don't break.
+     Prefer the `ds-*` classes below for any new work. */
+  .h1 { @apply text-2xl font-bold leading-tight tracking-tight; }
+  .h2 { @apply text-xl font-semibold leading-tight; }
+  .h3 { @apply text-lg font-semibold leading-normal; }
+  .h4 { @apply text-base font-medium leading-normal; }
+  .lead { @apply text-base leading-relaxed text-muted-foreground; }
+  .caption { @apply text-sm text-muted-foreground; }
+
+  /* ── Design System §1 — canonical typography utilities ──────────────
+     Single classes that encode the spec's px / weight / line-height so
+     pages don't repeat `text-[40px] font-[800] leading-[1.1]` in twelve
+     places. Phase C migrates pages onto these. */
+  .ds-h1 {
+    font-size: 60px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: hsl(var(--corp-black));
+  }
+  .ds-h2 {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: hsl(var(--corp-black));
+  }
+  .ds-h3 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: hsl(var(--corp-black));
+  }
+  .ds-h4 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: hsl(var(--corp-black));
+  }
+  .ds-body {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: hsl(var(--corp-black));
+  }
+  .ds-body-muted {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: hsl(var(--corp-violet-dark3));
+  }
+  .ds-caption {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: hsl(var(--corp-violet-dark3));
+  }
+  .ds-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: hsl(var(--corp-violet-dark3));
+  }
+
+  /* Utility stacks */
+  .stack-sm { @apply space-y-2; }
+  .stack { @apply space-y-4; }
+  .stack-lg { @apply space-y-6; }
+
+  /* Modern panel */
+  .modern-panel {
+    @apply bg-card border border-border rounded-lg;
+    box-shadow: var(--card-shadow);
+  }
+
+  .modern-panel-hover {
+    @apply bg-card border border-border rounded-lg transition-all duration-200;
+    box-shadow: var(--card-shadow);
+  }
+
+  .modern-panel-hover:hover {
+    box-shadow: var(--card-shadow-lg);
+    transform: translateY(-1px);
+  }
+
+  /* Card variants — clean */
+  .card-accent {
+    background: hsl(var(--accent));
+  }
+
+  .card-translucent {
+    background: hsl(var(--card));
+  }
+
+  .card-white {
+    background: hsl(0 0% 100%);
+  }
+
+  .card-success {
+    background: hsl(142 69% 63% / 0.1);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    border: 1px solid hsl(var(--border));
+  }
+
+  /* Modern badge */
+  .modern-badge {
+    @apply bg-muted text-muted-foreground;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* Stripe-style hero gradient */
+  .stripe-gradient {
+    background: linear-gradient(135deg,
+      hsl(245 77% 60%) 0%,
+      hsl(280 80% 55%) 35%,
+      hsl(320 80% 60%) 65%,
+      hsl(30 90% 60%) 100%
+    );
+  }
+
+  /* Logo sizing */
+  svg#Layer_1 {
+    width: 100px;
+    margin-top: -10px;
+  }
+}
+
+/* ============================================================
+   Vee Branding — Clerk Sign In / Sign Up
+   ============================================================ */
+
+/* 1. Typography & Global Reset */
+.cl-rootBox {
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+}
+
+/* 2. The Main Container (Glassmorphism) */
+.cl-card {
+  background: rgb(23 23 33 / 0%) !important;
+  backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+  border-radius: 24px !important;
+}
+
+/* 3. Headers & Text */
+.cl-headerTitle {
+  color: #FFFFFF !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+.cl-headerSubtitle {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* 4. Input Styling */
+.cl-formFieldInput {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+  color: white !important;
+  transition: all 0.2s ease !important;
+}
+.cl-formFieldInput:focus {
+  border-color: #594CE8 !important;
+  box-shadow: 0 0 0 4px rgba(124, 93, 250, 0.15) !important;
+}
+
+/* 5. Primary Button */
+.cl-formButtonPrimary {
+  background: #FFFFFF !important;
+  color: #10141A !important;
+  border-radius: 100px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  height: 48px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.cl-formButtonPrimary:hover {
+  background: #F8F8FF !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 6. Social Buttons */
+.cl-socialButtonsIconButton {
+  background: rgb(255 255 255 / 76%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+.cl-socialButtonsIconButton:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 7. Footer & Links */
+.cl-footerActionText,
+.cl-footerActionLink {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+.cl-footerActionLink:hover {
+  color: #594CE8 !important;
+}
+.cl-internal-b3fm6y {
+  display: none !important;
+}
+.cl-footer {
+  display: none;
+}
+
+/* 8. Divider */
+p.cl-dividerText {
+  color: white;
+}
+.cl-dividerRow {
+  border-color: white !important;
+}
+
+/* 9. Form Labels */
+label.cl-formFieldLabel {
+  color: white;
+}
+
+/* 10. Placeholder text */
+::placeholder {
+  color: #C7C7DF !important;
+}
+
+/* 11. Modal Close Button */
+.cl-modalCloseButton {
+  color: #FFFFFF !important;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+.cl-modalCloseButton:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+.cl-modalCloseButton svg {
+  fill: #FFFFFF !important;
+}
+
+button {
+  font-size: 0.875rem !important;
+}
+
+/* ============================================================
+   Global — Vee v2 Overrides (Horizons / Discover era)
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Pre-login dark pages (Horizons, Waitlist, etc.) set their own
+   background-color inline on their root <div>, so no global body
+   override is needed. Post-login pages inherit --background (#F8F8FF). */
+
+/* Bold weight for all h1 headings globally */
+h1 {
+  font-weight: 800 !important;
+}
+
+/* Horizons sub-text opacity */
+p.text-white\/40.text-base.max-w-lg.mx-auto {
+  color: rgba(255, 255, 255, 0.73);
+}
+
+/* Horizons: roadmap full-viewport parallax container */
+.relative.py-28 {
+  height: 100vh;
+}
+
+/* ── Reduced motion (Design System §27.3) ──────────────────────────────
+   When the user has `prefers-reduced-motion: reduce` set at the OS level,
+   collapse every DS motion duration token to zero. Any animation that
+   picks a duration from the §27.1 ladder (CSS utility, inline style, or
+   framer-motion via `useReducedMotion`) becomes instant without each
+   component needing its own escape hatch.
+
+   Also short-circuits the tailwindcss-animate keyframes used by Radix
+   primitives (Dialog, Sheet, Tooltip, Accordion, DropdownMenu) and the
+   custom keyframes declared above this block. Framer-motion respects
+   this via the `<MotionConfig reducedMotion="user">` at the app root. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-xs: 0ms;
+    --motion-duration-sm: 0ms;
+    --motion-duration-md: 0ms;
+    --motion-duration-lg: 0ms;
+    --motion-duration-xl: 0ms;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Autonomy / Public Services — holistic glass surface treatment.
+   Applies frosted-glass styling to sidebars and card surfaces, and
+   pill-radius (40px) to the primary dark accent action buttons.
+   Scoped to [data-surface="autonomy"] set by AutonomyAppShell so
+   the rest of the product (Vee purple surfaces) is untouched.
+   ============================================================ */
+[data-surface="autonomy"] .bg-mt-surface {
+  background-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 8px 32px -12px rgba(16, 36, 31, 0.18);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border-color: transparent;
+}
+
+[data-surface="autonomy"] .bg-mt-accent {
+  border-radius: 40px;
+}
+

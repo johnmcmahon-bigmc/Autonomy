@@ -1,0 +1,62 @@
+name: Validate Service child-screen QA
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - src/pages/publicServices/ServiceAreaOverview.tsx
+      - src/components/publicServices/ServiceProcedureActions.tsx
+      - src/components/publicServices/ServiceProcedureActions.test.ts
+      - src/styles/service-builder-surface.css
+      - src/styles/service-child-qa-overrides.css
+      - src/main.tsx
+      - .github/workflows/validate-service-child-screen-qa.yml
+  push:
+    branches:
+      - fix/service-navigation-and-child-screen-qa
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies without rewriting the lockfile
+        run: npm install --legacy-peer-deps --package-lock=false
+
+      - name: Assert Service action routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'ServiceCanvasAction' src/pages/publicServices/ServiceAreaOverview.tsx
+          grep -q 'ServiceExperienceAction' src/pages/publicServices/ServiceAreaOverview.tsx
+          grep -q 'label="Simulations"' src/pages/publicServices/ServiceAreaOverview.tsx
+          grep -q 'procedures/${procedures\[0\]\.id}/canvas' src/components/publicServices/ServiceProcedureActions.tsx
+          grep -q 'ProcedureResidentExperienceSheet' src/components/publicServices/ServiceProcedureActions.tsx
+          ! grep -q 'operator?view=xflow' src/pages/publicServices/ServiceAreaOverview.tsx
+          ! grep -q 'label="Experience".*procedures' src/pages/publicServices/ServiceAreaOverview.tsx
+
+      - name: Assert child-screen visual framework
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'service-child-qa-overrides.css' src/main.tsx
+          grep -q 'Systems in this service' src/styles/service-builder-surface.css
+          grep -q 'Available systems' src/styles/service-builder-surface.css
+          grep -q 'In service' src/styles/service-builder-surface.css
+          grep -q "button:hover svg" src/styles/service-builder-surface.css
+          grep -q "role='tablist'" src/styles/service-builder-surface.css
+
+      - name: Production build
+        run: npm run build
+
+      - name: Targeted Service action tests
+        run: npx vitest run src/components/publicServices/ServiceProcedureActions.test.ts

@@ -1,0 +1,190 @@
+/* Premium Autonomy workspace treatment. Scoped to the Autonomy surface so
+   operational modules can adopt the approved Visual 3 language consistently. */
+
+[data-surface="autonomy"] {
+  --ap-canvas: #f4f6f0;
+  --ap-canvas-warm: #f8f7f2;
+  --ap-surface: rgba(255, 255, 255, 0.94);
+  --ap-surface-muted: #edf2ec;
+  --ap-hero: #0b4f47;
+  --ap-hero-deep: #073d38;
+  --ap-accent: #19a974;
+  --ap-accent-strong: #0f7a59;
+  --ap-ink: #17352f;
+  --ap-ink-muted: #63766f;
+  --ap-border: rgba(34, 76, 66, 0.15);
+  --ap-border-strong: rgba(34, 76, 66, 0.26);
+  --ap-shadow-card: 0 10px 30px rgba(30, 59, 51, 0.08), 0 2px 8px rgba(30, 59, 51, 0.04);
+  --ap-shadow-float: 0 24px 70px rgba(22, 58, 49, 0.17), 0 4px 18px rgba(22, 58, 49, 0.08);
+  --ap-shadow-hero: 0 24px 60px rgba(4, 54, 47, 0.24);
+}
+
+[data-surface="autonomy"] main,
+[data-surface="autonomy"] [data-autonomy-workspace] {
+  background:
+    radial-gradient(circle at 92% 4%, rgba(25, 169, 116, 0.07), transparent 30rem),
+    linear-gradient(180deg, var(--ap-canvas-warm), var(--ap-canvas));
+}
+
+[data-surface="autonomy"] .shadow-card {
+  border-color: var(--ap-border);
+  box-shadow: var(--ap-shadow-card);
+}
+
+[data-surface="autonomy"] .shadow-card:hover {
+  border-color: var(--ap-border-strong);
+}
+
+/* Guided setup, policy, systems, Resident Experience and lifecycle sheets */
+[data-surface="autonomy"] [role="dialog"] {
+  border-color: var(--ap-border);
+  background-color: var(--ap-canvas-warm);
+}
+
+[data-surface="autonomy"] [role="dialog"] nav[aria-label] {
+  background: rgba(248, 247, 242, 0.9);
+  border-color: var(--ap-border);
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+
+[data-surface="autonomy"] [role="dialog"] nav[aria-label] button {
+  border-radius: 0.7rem 0.7rem 0 0;
+}
+
+[data-surface="autonomy"] [role="dialog"] nav[aria-label] button:hover {
+  background: rgba(11, 79, 71, 0.045);
+}
+
+[data-surface="autonomy"] section > .shadow-card,
+[data-surface="autonomy"] aside > .shadow-card,
+[data-surface="autonomy"] [role="dialog"] .shadow-card {
+  background: var(--ap-surface);
+  backdrop-filter: blur(14px);
+}
+
+[data-surface="autonomy"] .bg-mt-surface-sunken {
+  background-color: var(--ap-surface-muted);
+}
+
+/* Inputs must remain unmistakably editable. */
+[data-surface="autonomy"] input:not([type="checkbox"]):not([type="radio"]),
+[data-surface="autonomy"] textarea,
+[data-surface="autonomy"] select {
+  border-color: rgba(39, 74, 65, 0.28);
+  background-color: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 1px 2px rgba(25, 54, 47, 0.03);
+}
+
+[data-surface="autonomy"] input:not([type="checkbox"]):not([type="radio"]):hover,
+[data-surface="autonomy"] textarea:hover,
+[data-surface="autonomy"] select:hover {
+  border-color: rgba(15, 122, 89, 0.46);
+}
+
+[data-surface="autonomy"] input:not([type="checkbox"]):not([type="radio"]):focus,
+[data-surface="autonomy"] textarea:focus,
+[data-surface="autonomy"] select:focus {
+  border-color: var(--ap-accent-strong);
+  box-shadow: 0 0 0 3px rgba(25, 169, 116, 0.14);
+}
+
+/* Green tiles and buttons require a guaranteed white foreground. */
+[data-surface="autonomy"] .bg-mt-accent,
+[data-surface="autonomy"] .bg-mt-accent-strong,
+[data-surface="autonomy"] .bg-primary,
+[data-surface="autonomy"] [data-tone="hero"],
+[data-surface="autonomy"] [data-tone="accent"] {
+  color: #fff !important;
+}
+
+[data-surface="autonomy"] .bg-mt-accent *,
+[data-surface="autonomy"] .bg-mt-accent-strong *,
+[data-surface="autonomy"] .bg-primary *,
+[data-surface="autonomy"] [data-tone="hero"] *,
+[data-surface="autonomy"] [data-tone="accent"] * {
+  color: inherit !important;
+}
+
+[data-surface="autonomy"] button.bg-mt-accent,
+[data-surface="autonomy"] a.bg-mt-accent,
+[data-surface="autonomy"] button.bg-primary,
+[data-surface="autonomy"] a.bg-primary {
+  box-shadow: 0 8px 20px rgba(15, 122, 89, 0.22);
+}
+
+/* Reusable premium intro for contextual workspaces. */
+[data-surface="autonomy"] .autonomy-workspace-intro {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(circle at 92% 5%, rgba(255, 255, 255, 0.12), transparent 18rem),
+    linear-gradient(145deg, var(--ap-hero), var(--ap-hero-deep));
+  color: #fff;
+  box-shadow: var(--ap-shadow-hero);
+}
+
+[data-surface="autonomy"] .autonomy-workspace-intro * {
+  color: inherit;
+}
+
+/* Policy, systems, cases and assurance tables. */
+[data-surface="autonomy"] table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+[data-surface="autonomy"] thead {
+  background: rgba(222, 233, 226, 0.72);
+}
+
+[data-surface="autonomy"] th {
+  color: #52665f;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+[data-surface="autonomy"] tbody tr {
+  transition: background-color 140ms ease;
+}
+
+[data-surface="autonomy"] tbody tr:hover {
+  background: rgba(236, 243, 238, 0.72);
+}
+
+[data-surface="autonomy"] ul.divide-y > li,
+[data-surface="autonomy"] .divide-y > * {
+  border-color: var(--ap-border);
+}
+
+[data-surface="autonomy"] [data-operational-card] {
+  border: 1px solid var(--ap-border);
+  border-radius: 1rem;
+  background: var(--ap-surface);
+  box-shadow: var(--ap-shadow-card);
+}
+
+[data-surface="autonomy"] [data-operational-card][data-priority="high"] {
+  border-left: 4px solid #c77a16;
+}
+
+[data-surface="autonomy"] [data-operational-card][data-priority="critical"] {
+  border-left: 4px solid #b83b35;
+}
+
+@media (max-width: 767px) {
+  [data-surface="autonomy"] [role="dialog"] {
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+
+  [data-surface="autonomy"] [role="dialog"] nav[aria-label] {
+    scrollbar-width: none;
+  }
+
+  [data-surface="autonomy"] [role="dialog"] nav[aria-label]::-webkit-scrollbar {
+    display: none;
+  }
+}

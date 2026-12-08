@@ -1,0 +1,131 @@
+name: Validate MRI Housing connector
+
+on:
+  pull_request:
+    paths:
+      - 'src/components/publicServices/MriHousingCredentialsPanel.tsx'
+      - 'src/components/publicServices/ResponsiveConnectorDetail.tsx'
+      - 'src/components/stars/canvas/PublicServiceDataSourceModal.tsx'
+      - 'src/components/stars/canvas/LegacyPublicServiceDataSourceModal.tsx'
+      - 'src/components/stars/canvas/MriNaturalLanguageDataSourceModal.tsx'
+      - 'src/components/stars/canvas/connectorModalUtils.ts'
+      - 'src/components/stars/canvas/PublicServiceSystemUpdateModal.tsx'
+      - 'src/components/stars/canvas/SystemUpdateNodeModal.tsx'
+      - 'src/data/connectorCapabilities.ts'
+      - 'src/data/connectorRegistry.ts'
+      - 'src/lib/mriNaturalLanguageQuery.ts'
+      - 'src/lib/__tests__/mriReportingCorpus.test.ts'
+      - 'supabase/functions/_shared/mri-reporting-corpus.ts'
+      - 'src/hooks/useMriHousingConnection.ts'
+      - 'supabase/functions/compile-mri-housing-query/**'
+      - 'supabase/functions/preview-mri-housing-query/**'
+      - 'supabase/functions/mri-housing-connect/**'
+      - 'supabase/functions/mri-housing-execute/**'
+      - 'supabase/functions/star-executor/index.ts'
+      - 'supabase/migrations/20260728180000_public_sector_connector_connections.sql'
+      - '.github/workflows/validate-mri-housing-connector.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/components/publicServices/MriHousingCredentialsPanel.tsx'
+      - 'src/components/stars/canvas/PublicServiceDataSourceModal.tsx'
+      - 'src/components/stars/canvas/LegacyPublicServiceDataSourceModal.tsx'
+      - 'src/components/stars/canvas/MriNaturalLanguageDataSourceModal.tsx'
+      - 'src/components/stars/canvas/connectorModalUtils.ts'
+      - 'src/lib/mriNaturalLanguageQuery.ts'
+      - 'src/lib/__tests__/mriReportingCorpus.test.ts'
+      - 'supabase/functions/_shared/mri-reporting-corpus.ts'
+      - 'supabase/functions/compile-mri-housing-query/**'
+      - 'supabase/functions/preview-mri-housing-query/**'
+      - 'supabase/functions/mri-housing-connect/**'
+      - 'supabase/functions/mri-housing-execute/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+
+      - name: Build frontend
+        run: bun run build
+
+      - name: Reporting corpus unit tests
+        run: bunx vitest run src/lib/__tests__/mriReportingCorpus.test.ts
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check changed connector functions
+        id: deno
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+          fi
+
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+
+          git diff --name-only "$BASE_SHA" HEAD > changed-files.txt
+          : > deno-output.log
+
+          check_if_changed() {
+            local path="$1"
+            local pattern="$2"
+            if grep -Eq "$pattern" changed-files.txt; then
+              echo "Checking $path" | tee -a deno-output.log
+              deno check --no-lock --node-modules-dir=auto "$path" 2>&1 | tee -a deno-output.log
+            else
+              echo "Skipping unchanged $path" | tee -a deno-output.log
+            fi
+          }
+
+          check_if_changed \
+            supabase/functions/compile-mri-housing-query/index.ts \
+            '^supabase/functions/(compile-mri-housing-query/|_shared/mri-reporting-corpus\.ts$)'
+
+          check_if_changed \
+            supabase/functions/preview-mri-housing-query/index.ts \
+            '^supabase/functions/(preview-mri-housing-query/|_shared/mri-reporting-corpus\.ts$)'
+
+          check_if_changed \
+            supabase/functions/mri-housing-connect/index.ts \
+            '^supabase/functions/mri-housing-connect/'
+
+          check_if_changed \
+            supabase/functions/mri-housing-execute/index.ts \
+            '^supabase/functions/(mri-housing-execute/|_shared/mri-reporting-corpus\.ts$)'
+
+          check_if_changed \
+            supabase/functions/_shared/mri-reporting-corpus.ts \
+            '^supabase/functions/_shared/mri-reporting-corpus\.ts$'
+
+          check_if_changed \
+            supabase/functions/star-executor/index.ts \
+            '^supabase/functions/star-executor/index\.ts$'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mri-deno-diagnostics
+          path: |
+            deno-output.log
+            changed-files.txt
+
+      - name: Fail when changed type checks fail
+        if: steps.deno.outcome == 'failure'
+        run: exit 1

@@ -1,0 +1,47 @@
+name: Apply Supabase migrations
+
+# Applies any new files in supabase/migrations/ to the linked Supabase project
+# whenever they land on main. This is the permanent fix for migrations being
+# committed but never reaching the database (Lovable does not reliably apply
+# GitHub-authored migrations), which forced repeated hand-run SQL.
+#
+# One-time setup (repo → Settings → Secrets and variables → Actions):
+#   • SUPABASE_ACCESS_TOKEN  — a personal access token (Supabase dashboard →
+#                              Account → Access Tokens).
+#   • SUPABASE_DB_PASSWORD   — the project's database password.
+# The project ref is public config (supabase/config.toml) and is set below.
+#
+# NOTE ON EXISTING DRIFT: objects created by hand (via the SQL editor) are not
+# recorded in supabase_migrations.schema_migrations, so `db push` may try to
+# re-apply those files and fail on "already exists". Do the one-time
+# reconciliation in docs/supabase-migrations.md before relying on this.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+  workflow_dispatch: {}
+
+concurrency:
+  group: supabase-migrations
+  cancel-in-progress: false
+
+jobs:
+  db-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Push migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          supabase link --project-ref yehjduqagfajkpawevta
+          supabase db push

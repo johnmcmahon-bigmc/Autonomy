@@ -1,0 +1,104 @@
+name: Validate experience-to-case orchestration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/conversation-runtime-v2/**'
+      - 'supabase/functions/_shared/procedure-contract.ts'
+      - 'supabase/functions/_shared/conversation-tasks.ts'
+      - 'supabase/migrations/*experience_case_orchestration.sql'
+      - 'supabase/migrations/*conversation_task_review_phase.sql'
+      - 'supabase/tests/experience_case_orchestration.sql'
+      - 'supabase/tests/fixtures/experience_case_orchestration_schema.sql'
+      - '.github/workflows/validate-experience-case-orchestration.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  edge-function-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check conversation runtime
+        run: |
+          set +e
+          deno check supabase/functions/conversation-runtime-v2/index.ts > /tmp/conversation-runtime-deno.log 2>&1
+          status=$?
+          cat /tmp/conversation-runtime-deno.log
+          exit $status
+      - name: Upload conversation runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conversation-runtime-deno-log
+          path: /tmp/conversation-runtime-deno.log
+          if-no-files-found: ignore
+          retention-days: 3
+
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Resolve case-core dependency
+        run: |
+          set -euo pipefail
+          if git show origin/main:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/case-core.sql 2>/dev/null; then
+            git show origin/main:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/case-core-fixture.sql
+          else
+            git fetch origin feature/autonomy-case-core:refs/remotes/origin/feature/autonomy-case-core
+            git show origin/feature/autonomy-case-core:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/case-core.sql
+            git show origin/feature/autonomy-case-core:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/case-core-fixture.sql
+          fi
+      - name: Apply migrations and conversation-link regression tests
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f /tmp/case-core-fixture.sql \
+            -f supabase/tests/fixtures/experience_case_orchestration_schema.sql \
+            -f /tmp/case-core.sql \
+            -f supabase/migrations/20260724130000_experience_case_orchestration.sql \
+            -f supabase/migrations/20260724130001_experience_case_orchestration.sql \
+            -f supabase/migrations/20260727233300_conversation_task_review_phase.sql \
+            -f supabase/tests/experience_case_orchestration.sql \
+            > /tmp/experience-case-orchestration-db.log 2>&1
+          status=$?
+          cat /tmp/experience-case-orchestration-db.log
+          exit $status
+      - name: Upload database diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experience-case-orchestration-db-log
+          path: /tmp/experience-case-orchestration-db.log
+          if-no-files-found: ignore
+          retention-days: 3

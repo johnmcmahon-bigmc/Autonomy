@@ -1,0 +1,75 @@
+name: Validate Hazard case package
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*hazard_case_package.sql'
+      - 'supabase/functions/import-hazard-cases/**'
+      - 'supabase/tests/hazard_case_package.sql'
+      - 'supabase/runbooks/hazard-case-migration.md'
+      - '.github/workflows/validate-hazard-case-package.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env: { PGPASSWORD: postgres }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Resolve case core
+        run: |
+          set -euo pipefail
+          if git show origin/main:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/core.sql 2>/dev/null; then
+            git show origin/main:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/core-fixture.sql
+          else
+            git fetch origin feature/autonomy-case-core:refs/remotes/origin/feature/autonomy-case-core
+            git show origin/feature/autonomy-case-core:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/core.sql
+            git show origin/feature/autonomy-case-core:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/core-fixture.sql
+          fi
+      - name: Apply package and regression tests
+        id: db-tests
+        shell: bash
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f /tmp/core-fixture.sql \
+            -f /tmp/core.sql \
+            -f supabase/migrations/20260724160000_hazard_case_package.sql \
+            -f supabase/tests/hazard_case_package.sql \
+            > /tmp/hazard-package-db.log 2>&1
+          status=$?
+          cat /tmp/hazard-package-db.log
+          exit "$status"
+      - name: Upload database diagnostics
+        if: failure() && steps.db-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hazard-package-db-diagnostics
+          path: /tmp/hazard-package-db.log
+          retention-days: 1
+
+  edge-function-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: deno check supabase/functions/import-hazard-cases/index.ts

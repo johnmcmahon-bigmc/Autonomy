@@ -1,0 +1,414 @@
+project_id = "yehjduqagfajkpawevta"
+
+[functions.lovable-ai-test]
+verify_jwt = false
+
+[functions.ai-models]
+verify_jwt = false
+
+[functions.ai-assistant]
+verify_jwt = false
+
+[functions.positioning-suggestions]
+verify_jwt = false
+
+[functions.positioning-narratives]
+verify_jwt = false
+
+[functions.launch-task-reminders]
+verify_jwt = false
+
+[functions.productboard-knowledge-sync]
+verify_jwt = false
+
+[functions.hubspot-knowledge-sync]
+verify_jwt = false
+
+[functions.gtm-icp-generator]
+verify_jwt = false
+
+[functions.gtm-persona-generator]
+verify_jwt = false
+
+[functions.gtm-competitor-analysis]
+verify_jwt = false
+
+[functions.gtm-positioning-strategy]
+verify_jwt = false
+
+[functions.gtm-value-proposition]
+verify_jwt = false
+
+[functions.gtm-messaging-house]
+verify_jwt = false
+
+[functions.gtm-orchestrator]
+verify_jwt = false
+
+[functions.knowledge-migration]
+verify_jwt = false
+
+[functions.release-detector]
+verify_jwt = false
+
+[functions.release-notes]
+verify_jwt = false
+
+[functions.event-processor]
+verify_jwt = false
+
+[functions.icp-fit-engine-recompute]
+verify_jwt = false
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[realtime]
+enabled = true
+ip_version = "IPv4"
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1:54321"
+
+[inbucket]
+enabled = true
+port = 54324
+smtp_port = 54325
+pop3_port = 54326
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+
+[auth.external.clerk]
+enabled = true
+client_id = "env(CLERK_CLIENT_ID)"
+secret = "env(CLERK_SECRET_KEY)"
+
+[functions.ai-document-analyzer]
+verify_jwt = false
+
+[functions.ai-persona-generator]
+verify_jwt = false
+
+[functions.clerk-user-sync]
+verify_jwt = false
+
+[functions.generate-persona-images]
+verify_jwt = false
+
+[functions.hubspot-oauth]
+verify_jwt = false
+
+[functions.hubspot-deal-attribution]
+verify_jwt = false
+
+[functions.launch-executive-summary]
+verify_jwt = false
+
+[functions.apollo-oauth]
+verify_jwt = false
+
+[functions.linear-oauth]
+verify_jwt = false
+
+[functions.linear-sync]
+verify_jwt = false
+
+[functions.notion-oauth]
+verify_jwt = false
+
+[functions.notion-sync]
+verify_jwt = false
+
+[functions.productboard-oauth]
+verify_jwt = false
+
+[functions.productboard-sync]
+verify_jwt = false
+
+[functions.slack-messaging]
+verify_jwt = false
+
+[functions.slack-oauth]
+verify_jwt = false
+
+[functions.teams-messaging]
+verify_jwt = false
+
+[functions.teams-oauth]
+verify_jwt = false
+
+[functions.teams-webhook]
+verify_jwt = false
+
+[functions.heygen-avatars]
+verify_jwt = false
+
+[functions.heygen-generate-script]
+verify_jwt = false
+
+[functions.heygen-generate-video]
+verify_jwt = false
+
+[functions.heygen-video-status]
+verify_jwt = false
+
+[functions.heygen-webhook]
+verify_jwt = false
+
+[functions.competitor-discovery]
+verify_jwt = false
+
+[functions.competitor-monitoring]
+verify_jwt = false
+
+[functions.competitor-slack-notifier]
+verify_jwt = false
+
+[functions.competitor-orchestrator]
+verify_jwt = false
+
+[functions.competitor-api]
+verify_jwt = false
+
+[functions.competitor-nightly-refresh]
+verify_jwt = false
+
+[functions.jira-oauth]
+verify_jwt = false
+
+[functions.jira-credentials]
+verify_jwt = false
+
+[functions.jira-api]
+verify_jwt = false
+
+[functions.jira-config]
+verify_jwt = false
+
+[functions.jira-test]
+verify_jwt = false
+
+[functions.jira-sync]
+verify_jwt = false
+
+[functions.jira-status]
+verify_jwt = false
+
+[functions.launch-template-generator]
+verify_jwt = false
+
+[functions.launch-content-generator]
+verify_jwt = false
+
+[functions.launch-messaging-generator]
+verify_jwt = false
+
+[functions.star-executor]
+verify_jwt = false
+
+[functions.star-scheduler]
+verify_jwt = false
+
+[functions.closed-lost-analyzer]
+verify_jwt = false
+
+[functions.slack-credentials]
+verify_jwt = false
+
+[functions.workspace-chat]
+verify_jwt = false
+
+# ── Server-to-server edge functions ────────────────────────────────────────
+# Called from workspace-chat (and related agents) via internal fetch with
+# the service role key. The platform-level JWT gate rejects service-role
+# bearer tokens inconsistently in the Deno edge runtime — turning verify_jwt
+# off here means the call goes straight to the handler, where the function's
+# internal service-role DB access still enforces the actual access checks
+# (product_id / organization_id scoping + RLS on the underlying tables).
+[functions.hubspot-nl-query]
+verify_jwt = false
+[functions.embed-text]
+verify_jwt = false
+[functions.ingest-knowledge]
+verify_jwt = false
+[functions.query-knowledge]
+verify_jwt = false
+[functions.extract-document-text]
+verify_jwt = false
+[functions.classify-knowledge-source]
+verify_jwt = false
+[functions.fetch-webpage-source]
+verify_jwt = false
+[functions.sync-website-source]
+verify_jwt = false
+[functions.analyze-source-impact]
+verify_jwt = false
+[functions.simulate-policy-change]
+verify_jwt = false
+
+[functions.agent-explainer]
+verify_jwt = false
+
+[functions.hubspot-nightly-sync]
+verify_jwt = false
+
+[functions.heygen-poll-resume]
+verify_jwt = false
+
+[functions.linkedin-oauth]
+verify_jwt = false
+
+[functions.linkedin-post]
+verify_jwt = false
+
+[functions.twilio-connect]
+verify_jwt = false
+
+[functions.twilio-messaging]
+verify_jwt = false
+
+[functions.twilio-webhook]
+verify_jwt = false
+
+[functions.twilio-status-callback]
+verify_jwt = false
+
+# SendGrid functions are called from the star-executor (service_role key,
+# not a JWT) — must skip JWT verification or the request is rejected with
+# 401 before the function body executes.
+[functions.sendgrid-send]
+verify_jwt = false
+
+[functions.sendgrid-connect]
+verify_jwt = false
+
+[functions.sendgrid-sync]
+verify_jwt = false
+
+# Pipedrive OAuth callback is reached via a browser redirect from
+# oauth.pipedrive.com with no Authorization header, so it must run without
+# JWT verification — otherwise Supabase rejects the request with
+# {"code":401,"message":"Missing authorization header"} before the function
+# body ever executes.
+[functions.pipedrive-oauth]
+verify_jwt = false
+
+# Pipedrive webhook deliveries come directly from Pipedrive with HTTP Basic
+# auth (integration_id:webhook_secret) — not a Supabase JWT. The function
+# authenticates the caller itself using that Basic auth header.
+[functions.pipedrive-webhook]
+verify_jwt = false
+
+# ── PPTX generation (PRD: Vee_PPTX_Generation_PRD) ────────────────────────
+# Called via supabase.functions.invoke from the Asset node modal (with the
+# Clerk user_id in the request body) and server-to-server from the
+# star-executor via service-role key. JWT off so the service-role call
+# hits the handler directly; handler-side `set_current_clerk_user_id`
+# + RLS policies still enforce org scoping.
+[functions.pptx-template-upload]
+verify_jwt = false
+
+[functions.pptx-generate]
+verify_jwt = false
+
+[functions.pptx-template-thumbnails]
+verify_jwt = false
+
+# ── Stripe billing ────────────────────────────────────────────────────────
+# stripe-webhook receives signed payloads from Stripe (no Supabase JWT) and
+# verifies them itself via stripe.webhooks.constructEventAsync. The other
+# two billing functions accept the caller's Clerk user_id in the body and
+# verify org membership directly, mirroring manage-team-members.
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.stripe-create-checkout-session]
+verify_jwt = false
+
+[functions.stripe-customer-portal]
+verify_jwt = false
+
+[functions.stripe-create-topup-session]
+verify_jwt = false
+
+# ── Sales lead capture ────────────────────────────────────────────────────
+# Public pricing page anonymous Ultra enquiries hit this without a Supabase
+# JWT. Inputs are validated and clamped server-side before fan-out.
+[functions.contact-sales]
+verify_jwt = false
+
+# ── Autonomy platform — citizen-facing conversation entry point ───────────
+# A citizen texting or web-chatting in carries no Clerk session. This
+# function is itself the trust boundary (service-role client, validates its
+# own inputs) — same posture as contact-sales and twilio-webhook.
+[functions.procedure-orchestrator]
+verify_jwt = false
+
+# ── Autonomy platform — real policy rule engine (Phase 8) ────────────────
+# Called server-to-server from star-executor's policyGateNode handler using
+# the service-role key, same posture as procedure-orchestrator calling
+# star-executor.
+[functions.policy-evaluate]
+verify_jwt = false
+
+# ── Autonomy platform — GOV.UK Notify integration (Phase 9b) ─────────────
+# Called server-to-server from star-executor's deliveryNode handler using
+# the service-role key. Authenticates to GOV.UK Notify itself via a
+# short-lived signed JWT built from GOVUK_NOTIFY_API_KEY, not a Supabase JWT.
+[functions.govuk-notify-send]
+verify_jwt = false
+
+# ── Autonomy platform — GOV.UK Pay integration (Phase 10) ────────────────
+# govuk-pay-create-payment is called server-to-server from star-executor's
+# paymentNode handler using the service-role key, same posture as
+# govuk-notify-send. govuk-pay-webhook is genuinely public — GOV.UK Pay has
+# no Supabase JWT concept — and is itself the trust boundary via
+# Pay-Signature verification (see the function for detail).
+[functions.govuk-pay-create-payment]
+verify_jwt = false
+
+[functions.govuk-pay-webhook]
+verify_jwt = false
+
+# ── Autonomy platform — per-organisation Public Sector connector
+# credentials, replacing the single shared GOVUK_NOTIFY_API_KEY /
+# GOVUK_PAY_API_KEY / GOVUK_PAY_WEBHOOK_SECRET secrets above with real
+# per-org encrypted credentials (public_sector_integrations /
+# public_sector_integration_secrets). Called from the browser with the
+# anon key, same posture as sendgrid-connect/twilio-connect — no Supabase
+# Auth session ever exists in this app (Clerk JWT bridge only), so
+# verify_jwt is false here too and the function is its own trust boundary.
+[functions.govuk-notify-connect]
+verify_jwt = false
+
+[functions.govuk-pay-connect]
+verify_jwt = false
+
+[functions.mri-housing-connect]
+verify_jwt = false
+
+[functions.mri-housing-execute]
+verify_jwt = false
+
+
+# Read-only MRI Housing live diagnostic harness. Same posture as the other
+# Public Sector connector functions: called with the anon key, Clerk user id in
+# the body, membership asserted server-side.
+[functions.mri-housing-diagnostic]
+verify_jwt = false

@@ -1,0 +1,35 @@
+name: Validate service-level XFlow
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/publicServices/ServiceAreaXFlow.tsx'
+      - 'supabase/migrations/*service_level_xflow_query.sql'
+      - '.github/workflows/validate-service-level-xflow.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Verify governed XFlow query usage
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const page = fs.readFileSync('src/pages/publicServices/ServiceAreaXFlow.tsx', 'utf8');
+          const migration = fs.readFileSync('supabase/migrations/20260724170000_service_level_xflow_query.sql', 'utf8');
+          if (!page.includes("rpc('list_service_area_executions_for_user'")) throw new Error('Service XFlow still uses the fragile direct table query');
+          if (!migration.includes('SECURITY DEFINER')) throw new Error('XFlow query is not server-scoped');
+          if (!migration.includes('tm.user_id = p_user_id')) throw new Error('XFlow query does not enforce organisation membership');
+          NODE
+          bun run build

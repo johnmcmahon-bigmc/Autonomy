@@ -1,0 +1,65 @@
+name: Deploy policy runtime functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/analyze-policy-pack/**'
+      - 'supabase/functions/compile-policy-model/**'
+      - 'supabase/functions/publish-policy-pack/**'
+      - 'supabase/functions/runtime-capability-authorize/**'
+      - 'supabase/functions/design-autonomy-service/**'
+      - 'supabase/functions/star-executor/**'
+      - '.github/workflows/deploy-policy-runtime-functions.yml'
+  workflow_dispatch:
+    inputs:
+      function:
+        description: Function to deploy
+        type: choice
+        options: [all, analyze-policy-pack, compile-policy-model, publish-policy-pack, runtime-capability-authorize, design-autonomy-service, star-executor]
+        default: all
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy analyze-policy-pack
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'analyze-policy-pack'
+        run: supabase functions deploy analyze-policy-pack --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      - name: Deploy compile-policy-model
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'compile-policy-model'
+        run: supabase functions deploy compile-policy-model --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      - name: Deploy publish-policy-pack
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'publish-policy-pack'
+        run: supabase functions deploy publish-policy-pack --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      - name: Deploy runtime-capability-authorize
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'runtime-capability-authorize'
+        run: supabase functions deploy runtime-capability-authorize --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      - name: Deploy design-autonomy-service
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'design-autonomy-service'
+        run: supabase functions deploy design-autonomy-service --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      - name: Deploy star-executor
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'star-executor'
+        run: supabase functions deploy star-executor --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}

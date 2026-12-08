@@ -1,0 +1,352 @@
+/* Service-level visual framework
+   Applies the established premium Service-card language to the child Service
+   workspace without changing approved typography, logos or Button variants. */
+
+[data-surface="autonomy"] {
+  --service-framework-border: hsl(var(--autonomy-border-strong) / 0.72);
+  --service-framework-border-hover: hsl(var(--autonomy-accent) / 0.34);
+  --service-framework-inset: hsl(148 28% 96%);
+  --service-framework-shadow: 0 1px 2px rgba(17, 48, 39, 0.035), 0 10px 28px rgba(17, 48, 39, 0.065);
+}
+
+/* Existing child Service screens already share these utility classes. Tighten
+   their visual hierarchy centrally rather than letting each tab drift. */
+[data-surface="autonomy"] .shadow-card {
+  border-color: var(--service-framework-border);
+  background: hsl(var(--autonomy-surface));
+  box-shadow: var(--service-framework-shadow);
+}
+
+[data-surface="autonomy"] .bg-white\/95 {
+  background-color: hsl(var(--autonomy-surface));
+}
+
+[data-surface="autonomy"] .bg-mt-surface-sunken {
+  background-color: var(--service-framework-inset);
+}
+
+[data-surface="autonomy"] .text-mt-ink-muted {
+  color: hsl(158 14% 34%);
+}
+
+[data-surface="autonomy"] .text-mt-ink-subtle {
+  color: hsl(155 10% 46%);
+}
+
+[data-surface="autonomy"] .divide-mt-border > :not([hidden]) ~ :not([hidden]) {
+  border-color: hsl(var(--autonomy-border-strong) / 0.58);
+}
+
+[data-surface="autonomy"] .border-mt-border {
+  border-color: var(--service-framework-border);
+}
+
+/* Keep nested generated information distinct from its parent card. */
+[data-surface="autonomy"] .shadow-card .bg-mt-surface-sunken {
+  border: 1px solid hsl(var(--autonomy-border) / 0.78);
+}
+
+/* Service tab rail: preserve its information architecture while sharpening
+   active/inactive separation and maintaining horizontal mobile scrolling. */
+[data-surface="autonomy"] nav[aria-label="Service setup"] {
+  border-bottom-color: hsl(var(--autonomy-border-strong) / 0.68);
+  box-shadow: 0 1px 0 rgba(17, 48, 39, 0.025);
+}
+
+[data-surface="autonomy"] nav[aria-label="Service setup"] button {
+  color: hsl(158 12% 35%);
+}
+
+[data-surface="autonomy"] nav[aria-label="Service setup"] button:hover {
+  background: hsl(var(--autonomy-surface-muted));
+}
+
+/* Standard channel selector. These rules are deliberately not scoped beneath
+   the Autonomy page wrapper because Radix renders dialogs into a body portal. */
+.service-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.service-channel-option {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 1rem 0.75rem;
+  border: 1px solid var(--service-framework-border, hsl(151 17% 76%));
+  border-radius: var(--autonomy-radius-control, 12px);
+  background: hsl(var(--autonomy-surface, 0 0% 100%));
+  color: hsl(var(--autonomy-accent, 158 84% 20%));
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(17, 48, 39, 0.035);
+  transition:
+    border-color var(--motion-duration-sm, 160ms) var(--motion-ease-standard, ease),
+    background var(--motion-duration-sm, 160ms) var(--motion-ease-standard, ease),
+    transform var(--motion-duration-sm, 160ms) var(--motion-ease-standard, ease),
+    box-shadow var(--motion-duration-sm, 160ms) var(--motion-ease-standard, ease);
+}
+
+.service-channel-option:hover:not(:disabled) {
+  border-color: hsl(var(--autonomy-accent, 158 84% 20%) / 0.54);
+  background: hsl(var(--autonomy-surface-muted, 148 26% 96%));
+  transform: translateY(-1px);
+  box-shadow: var(--service-framework-shadow, 0 10px 28px rgba(17, 48, 39, 0.065));
+}
+
+.service-channel-option:focus-visible {
+  outline: none;
+  border-color: hsl(var(--autonomy-accent, 158 84% 20%));
+  box-shadow: 0 0 0 3px hsl(var(--autonomy-accent, 158 84% 20%) / 0.15);
+}
+
+.service-channel-option.is-selected {
+  border-color: hsl(var(--autonomy-accent, 158 84% 20%) / 0.88);
+  background: hsl(var(--autonomy-accent-soft, 143 46% 92%) / 0.72);
+  box-shadow: inset 0 0 0 1px hsl(var(--autonomy-accent, 158 84% 20%) / 0.08), 0 7px 20px rgba(17, 48, 39, 0.07);
+}
+
+.service-channel-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.service-channel-icon {
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  color: hsl(var(--autonomy-accent, 158 84% 20%));
+  background: hsl(var(--autonomy-accent-soft, 143 46% 92%) / 0.78);
+}
+
+.service-channel-label {
+  max-width: 100%;
+  color: hsl(var(--autonomy-ink, 159 42% 12%));
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.service-channel-option.is-selected .service-channel-label {
+  color: hsl(var(--autonomy-accent, 158 84% 20%));
+}
+
+.service-channel-check {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.45rem;
+  display: inline-flex;
+  width: 1.8rem;
+  height: 1.8rem;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid hsl(var(--autonomy-surface, 0 0% 100%));
+  border-radius: 999px;
+  color: white;
+  background: hsl(var(--autonomy-accent, 158 84% 20%));
+  box-shadow: 0 4px 12px rgba(5, 92, 67, 0.2);
+}
+
+/* Create Service is rendered in a Radix portal, outside [data-surface]. Give
+   the dialog its own Autonomy variables and premium hierarchy. The :has()
+   selector limits this treatment to the one dialog containing the channel
+   selector, avoiding changes to unrelated dialogs. */
+[role="dialog"]:has(.service-channel-grid) {
+  --autonomy-font-ui: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --autonomy-ink: 159 42% 12%;
+  --autonomy-ink-muted: 158 13% 39%;
+  --autonomy-surface: 0 0% 100%;
+  --autonomy-surface-muted: 148 26% 96%;
+  --autonomy-accent: 158 84% 20%;
+  --autonomy-accent-soft: 143 46% 92%;
+  --autonomy-border: 150 17% 86%;
+  --autonomy-border-strong: 151 17% 76%;
+  --autonomy-radius-control: 14px;
+  --service-framework-border: hsl(var(--autonomy-border-strong) / 0.78);
+  --service-framework-shadow: 0 1px 2px rgba(17, 48, 39, 0.04), 0 18px 48px rgba(12, 47, 37, 0.12);
+
+  width: calc(100vw - 2rem);
+  max-width: 46rem !important;
+  max-height: calc(100vh - 2rem);
+  gap: 0;
+  overflow-y: auto;
+  border: 1px solid hsl(var(--autonomy-border) / 0.9);
+  border-radius: 24px;
+  background: hsl(var(--autonomy-surface));
+  color: hsl(var(--autonomy-ink));
+  box-shadow: 0 28px 80px rgba(7, 39, 30, 0.2), 0 4px 16px rgba(7, 39, 30, 0.08);
+  font-family: var(--autonomy-font-ui);
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(1) {
+  gap: 0.75rem;
+  padding: 2.5rem 2.5rem 0;
+  text-align: left;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(1) h2 {
+  max-width: calc(100% - 3rem);
+  color: hsl(var(--autonomy-ink));
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(1) p {
+  max-width: 38rem;
+  color: hsl(var(--autonomy-ink-muted));
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) {
+  padding: 2rem 2.5rem 0 !important;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) label {
+  display: inline-block;
+  color: hsl(var(--autonomy-ink));
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) input,
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) textarea {
+  border-color: hsl(var(--autonomy-border-strong) / 0.82) !important;
+  border-radius: var(--autonomy-radius-control) !important;
+  background: white !important;
+  color: hsl(var(--autonomy-ink));
+  font-size: 1rem;
+  box-shadow: inset 0 1px 2px rgba(17, 48, 39, 0.025);
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) input {
+  height: 3.7rem;
+  padding-inline: 1rem;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) textarea {
+  min-height: 9rem;
+  padding: 1rem;
+  line-height: 1.55;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) input::placeholder,
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) textarea::placeholder {
+  color: hsl(215 14% 55%);
+  opacity: 1;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) input:focus-visible,
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) textarea:focus-visible {
+  border-color: hsl(var(--autonomy-accent)) !important;
+  box-shadow: 0 0 0 3px hsl(var(--autonomy-accent) / 0.13) !important;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) .text-mt-ink-muted {
+  color: hsl(var(--autonomy-ink-muted));
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(3) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.75rem !important;
+  margin: 0 !important;
+  padding: 1.75rem 2.5rem 2.25rem;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(3) > button {
+  width: 100%;
+  margin: 0 !important;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(3) > button:last-of-type {
+  order: 1;
+  min-height: 3.6rem;
+  border-radius: 14px;
+  color: white;
+  background: hsl(var(--autonomy-accent));
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 12px 26px rgba(5, 92, 67, 0.18);
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(3) > button:last-of-type:hover:not(:disabled) {
+  background: hsl(158 84% 17%);
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(3) > button:first-of-type {
+  order: 2;
+  min-height: 2.75rem;
+  border-color: transparent;
+  color: hsl(var(--autonomy-accent));
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+[role="dialog"]:has(.service-channel-grid) > div:nth-of-type(3) > button:first-of-type:hover {
+  background: hsl(var(--autonomy-accent-soft) / 0.58);
+}
+
+[role="dialog"]:has(.service-channel-grid) > button:last-child {
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: hsl(var(--autonomy-surface-muted));
+  opacity: 1;
+}
+
+[role="dialog"]:has(.service-channel-grid) > button:last-child:hover {
+  color: hsl(var(--autonomy-accent));
+  background: hsl(var(--autonomy-accent-soft));
+}
+
+@media (min-width: 640px) {
+  .service-channel-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  [role="dialog"]:has(.service-channel-grid) > div:nth-of-type(1) {
+    padding: 2rem 1.5rem 0;
+  }
+
+  [role="dialog"]:has(.service-channel-grid) > div:nth-of-type(2) {
+    padding: 1.75rem 1.5rem 0 !important;
+  }
+
+  [role="dialog"]:has(.service-channel-grid) > div:nth-of-type(3) {
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+
+  [role="dialog"]:has(.service-channel-grid) > button:last-child {
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-channel-option {
+    transition: none;
+  }
+
+  .service-channel-option:hover:not(:disabled) {
+    transform: none;
+  }
+}

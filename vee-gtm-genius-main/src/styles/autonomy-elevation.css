@@ -1,0 +1,208 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap');
+
+[data-surface="autonomy"] {
+  --autonomy-font-ui: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --autonomy-font-display: 'Playfair Display', Georgia, serif;
+
+  --autonomy-ink: 159 42% 12%;
+  --autonomy-ink-muted: 158 13% 39%;
+  --autonomy-ink-subtle: 153 10% 55%;
+  --autonomy-canvas: 45 29% 98%;
+  --autonomy-surface: 0 0% 100%;
+  --autonomy-surface-muted: 148 26% 96%;
+  --autonomy-surface-deep: 164 71% 13%;
+  --autonomy-surface-deeper: 166 72% 9%;
+  --autonomy-accent: 158 84% 20%;
+  --autonomy-accent-bright: 101 66% 51%;
+  --autonomy-accent-soft: 143 46% 92%;
+  --autonomy-border: 150 17% 86%;
+  --autonomy-border-strong: 151 17% 76%;
+  --autonomy-warning: 39 94% 49%;
+  --autonomy-warning-surface: 43 100% 96%;
+
+  --autonomy-radius-control: 12px;
+  --autonomy-radius-card: 20px;
+  --autonomy-radius-hero: 28px;
+
+  --autonomy-shadow-interactive: 0 1px 2px rgba(17, 48, 39, 0.04), 0 8px 24px rgba(17, 48, 39, 0.06);
+  --autonomy-shadow-floating: 0 22px 60px rgba(12, 47, 37, 0.14), 0 4px 14px rgba(12, 47, 37, 0.08);
+  --autonomy-shadow-hero: 0 26px 70px rgba(5, 55, 42, 0.2);
+
+  --autonomy-panel-shadow: var(--autonomy-shadow-floating);
+  background: hsl(var(--autonomy-canvas));
+  color: hsl(var(--autonomy-ink));
+  font-family: var(--autonomy-font-ui);
+}
+
+/* index.css applies a global !important font family and h1 weight. Match that
+   specificity so Autonomy's editorial title system remains reliable. */
+[data-surface="autonomy"] .app-page-title,
+[data-surface="autonomy"] h1,
+[data-surface="autonomy"] h1 * {
+  font-family: var(--autonomy-font-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(30px, 2vw + 20px, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+[data-surface="autonomy"] .autonomy-status-badge {
+  border-radius: 999px;
+}
+
+[data-surface="autonomy"] .autonomy-panel-shadow {
+  box-shadow: var(--autonomy-panel-shadow);
+}
+
+[data-surface="autonomy"] .autonomy-premium-surface {
+  border: 1px solid hsl(var(--autonomy-border) / 0.9);
+  border-radius: var(--autonomy-radius-card);
+  background: hsl(var(--autonomy-surface));
+  box-shadow: var(--autonomy-shadow-interactive);
+}
+
+[data-surface="autonomy"] .autonomy-premium-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--autonomy-radius-hero);
+  color: white;
+  background:
+    radial-gradient(circle at 84% 12%, rgba(128, 226, 90, 0.2), transparent 28%),
+    linear-gradient(140deg, hsl(var(--autonomy-surface-deep)), hsl(var(--autonomy-surface-deeper)) 72%);
+  box-shadow: var(--autonomy-shadow-hero);
+}
+
+[data-surface="autonomy"] .autonomy-premium-hero::before,
+[data-surface="autonomy"] .autonomy-premium-hero::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  transform: rotate(45deg);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(128, 226, 90, 0.16), rgba(255, 255, 255, 0.02));
+}
+
+[data-surface="autonomy"] .autonomy-premium-hero::before {
+  right: -4rem;
+  top: -5rem;
+  width: 16rem;
+  height: 16rem;
+}
+
+[data-surface="autonomy"] .autonomy-premium-hero::after {
+  right: 5rem;
+  bottom: -7rem;
+  width: 12rem;
+  height: 12rem;
+}
+
+[data-surface="autonomy"] .autonomy-primary-action {
+  min-height: 52px;
+  border-radius: var(--autonomy-radius-control);
+  color: white;
+  background: linear-gradient(135deg, hsl(var(--autonomy-accent-bright)), 96 72% 58%);
+  box-shadow: 0 12px 28px rgba(96, 185, 53, 0.2);
+  transition: transform var(--motion-duration-sm) var(--motion-ease-standard), box-shadow var(--motion-duration-sm) var(--motion-ease-standard);
+}
+
+[data-surface="autonomy"] .autonomy-primary-action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(96, 185, 53, 0.26);
+}
+
+[data-surface="autonomy"] .autonomy-action-row {
+  min-height: 56px;
+  border: 1px solid hsl(var(--autonomy-border));
+  border-radius: var(--autonomy-radius-control);
+  background: hsl(var(--autonomy-surface));
+  box-shadow: 0 1px 2px rgba(17, 48, 39, 0.025);
+  transition: border-color var(--motion-duration-sm) var(--motion-ease-standard), background var(--motion-duration-sm) var(--motion-ease-standard), transform var(--motion-duration-sm) var(--motion-ease-standard);
+}
+
+[data-surface="autonomy"] .autonomy-action-row:hover {
+  border-color: hsl(var(--autonomy-accent) / 0.28);
+  background: hsl(var(--autonomy-surface-muted));
+  transform: translateY(-1px);
+}
+
+/* Some service actions own their dialogs and therefore render their trigger
+   directly. Give those triggers the same dimensions and icon treatment as the
+   shared ServiceAction and ActionLink components. */
+[data-surface="autonomy"] .autonomy-service-actions > button {
+  width: 100%;
+  min-height: 60px;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--autonomy-ink));
+}
+
+[data-surface="autonomy"] .autonomy-service-actions > button > svg:first-child {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  padding: 10px;
+  border-radius: 12px;
+  color: hsl(var(--autonomy-accent));
+  background: hsl(var(--autonomy-accent-soft));
+}
+
+[data-surface="autonomy"] .autonomy-icon-tile {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: hsl(var(--autonomy-accent));
+  background: hsl(var(--autonomy-accent-soft));
+}
+
+[data-surface="autonomy"] .autonomy-readiness {
+  border: 1px solid hsl(var(--autonomy-warning) / 0.45);
+  border-radius: 18px;
+  background: linear-gradient(135deg, hsl(var(--autonomy-warning-surface)), 45 100% 98%);
+}
+
+[data-surface="autonomy"] input:not([type='checkbox']):not([type='radio']),
+[data-surface="autonomy"] textarea,
+[data-surface="autonomy"] select {
+  border-color: hsl(var(--autonomy-border-strong));
+  background-color: hsl(var(--autonomy-surface));
+}
+
+[data-surface="autonomy"] input:not([type='checkbox']):not([type='radio']):focus,
+[data-surface="autonomy"] textarea:focus,
+[data-surface="autonomy"] select:focus {
+  border-color: hsl(var(--autonomy-accent));
+  box-shadow: 0 0 0 3px hsl(var(--autonomy-accent) / 0.1);
+}
+
+@media (max-width: 639px) {
+  [data-surface="autonomy"] .autonomy-premium-hero {
+    border-radius: 22px;
+  }
+
+  [data-surface="autonomy"] .autonomy-action-row,
+  [data-surface="autonomy"] .autonomy-service-actions > button {
+    min-height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-surface="autonomy"] .autonomy-inspector,
+  [data-surface="autonomy"] .autonomy-primary-action,
+  [data-surface="autonomy"] .autonomy-action-row {
+    transition: none !important;
+  }
+
+  [data-surface="autonomy"] .autonomy-primary-action:hover,
+  [data-surface="autonomy"] .autonomy-action-row:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,83 @@
+name: Validate unified XFlow
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*unified_xflow.sql'
+      - 'supabase/migrations/*xflow_node_progression*.sql'
+      - 'supabase/tests/unified_xflow.sql'
+      - 'supabase/tests/fixtures/unified_xflow_schema.sql'
+      - 'src/components/autonomy/ExecutionXFlowPanel.tsx'
+      - 'src/components/stars/XFlowTimeline.tsx'
+      - 'src/hooks/useXFlow.ts'
+      - 'src/hooks/useLiveXFlow.ts'
+      - 'src/hooks/useExecutionObservability.ts'
+      - 'src/pages/autonomy/XFlowTrace.tsx'
+      - 'src/pages/publicServices/ServiceAreaXFlow.tsx'
+      - 'src/pages/publicServices/CaseworkerConsole.tsx'
+      - 'src/pages/publicServices/ServiceAreaShell.tsx'
+      - '.github/workflows/validate-unified-xflow.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env: { PGPASSWORD: postgres }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Resolve case core
+        run: |
+          set -euo pipefail
+          if git show origin/main:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/core.sql 2>/dev/null; then
+            git show origin/main:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/core-fixture.sql
+          else
+            git fetch origin feature/autonomy-case-core:refs/remotes/origin/feature/autonomy-case-core
+            git show origin/feature/autonomy-case-core:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/core.sql
+            git show origin/feature/autonomy-case-core:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/core-fixture.sql
+          fi
+      - name: Apply migrations and regression tests
+        id: db-tests
+        shell: bash
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f /tmp/core-fixture.sql \
+            -f supabase/tests/fixtures/unified_xflow_schema.sql \
+            -f /tmp/core.sql \
+            -f supabase/migrations/20260724150000_unified_xflow.sql \
+            -f supabase/migrations/20260726150000_xflow_node_progression_recovery.sql \
+            -f supabase/tests/unified_xflow.sql \
+            > /tmp/unified-xflow-db.log 2>&1
+          status=$?
+          cat /tmp/unified-xflow-db.log
+          exit "$status"
+      - name: Upload database diagnostics
+        if: failure() && steps.db-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-xflow-db-diagnostics
+          path: /tmp/unified-xflow-db.log
+          retention-days: 1
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - run: bun install --frozen-lockfile
+      - run: bun run build

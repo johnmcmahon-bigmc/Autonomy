@@ -1,0 +1,98 @@
+name: Validate policy model pinning
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/policy-evaluate/**'
+      - 'supabase/functions/star-executor/**'
+      - 'supabase/migrations/*policy_model*'
+      - 'supabase/migrations/*policy_pack*'
+      - 'supabase/tests/policy_model_pinning.sql'
+      - 'supabase/tests/fixtures/policy_model_pinning_schema.sql'
+      - '.github/workflows/validate-policy-pinning.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Apply isolated schema, migration and regression tests
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/tests/fixtures/policy_model_pinning_schema.sql \
+            -f supabase/migrations/20260723170000_pin_policy_model_on_execution.sql \
+            -f supabase/tests/policy_model_pinning.sql
+
+  edge-function-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check policy evaluator and syntax-check STAR executor
+        id: deno-check
+        shell: bash
+        run: |
+          set +e
+          {
+            deno check supabase/functions/policy-evaluate/index.ts
+
+            # star-executor contains three pre-existing type errors around the
+            # Productboard parsed-query shape. Prepending ts-nocheck to a
+            # temporary sibling copy still parses the complete changed source
+            # and resolves all relative imports without conflating this PR with
+            # that unrelated technical debt.
+            {
+              echo '// @ts-nocheck'
+              cat supabase/functions/star-executor/index.ts
+            } > supabase/functions/star-executor/.policy-pin-syntax-check.ts
+            deno check supabase/functions/star-executor/.policy-pin-syntax-check.ts
+            rm supabase/functions/star-executor/.policy-pin-syntax-check.ts
+          } > /tmp/deno-check.log 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "Deno validation failed. Diagnostic log will be uploaded."
+            exit "$status"
+          fi
+          cat /tmp/deno-check.log
+
+      - name: Upload type-check diagnostics
+        if: failure() && steps.deno-check.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deno-check-diagnostics
+          path: /tmp/deno-check.log
+          retention-days: 1

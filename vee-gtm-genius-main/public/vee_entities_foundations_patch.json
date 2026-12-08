@@ -1,0 +1,303 @@
+{
+  "meta": {
+    "name": "Vee Ontology \u2014 Entities (Foundation Parity)",
+    "version": "1.1.1",
+    "generated_utc": "2025-08-14T19:09:47.586938Z",
+    "purpose": "Brings the downloadable spec to 1:1 parity with the original Foundations blueprint (entities, fields)."
+  },
+  "entities": [
+    {
+      "name": "Organisation",
+      "keys": [
+        "org_id"
+      ],
+      "fields": [
+        "legal_name",
+        "aka",
+        "domain",
+        "size",
+        "industry",
+        "geo",
+        "tech_stack",
+        "rev_stage",
+        "security_posture",
+        "sources",
+        "icp_score",
+        "data"
+      ]
+    },
+    {
+      "name": "Contact",
+      "keys": [
+        "contact_id"
+      ],
+      "fields": [
+        "org_id",
+        "name",
+        "role",
+        "seniority",
+        "dept",
+        "emails",
+        "social",
+        "influence_score",
+        "buying_role",
+        "sources",
+        "data"
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "keys": [
+        "portfolio_id"
+      ],
+      "fields": [
+        "name",
+        "vision",
+        "strategic_pillars",
+        "data"
+      ]
+    },
+    {
+      "name": "Product",
+      "keys": [
+        "product_id"
+      ],
+      "fields": [
+        "portfolio_id",
+        "name",
+        "category",
+        "value_props",
+        "personas",
+        "data"
+      ]
+    },
+    {
+      "name": "Pod",
+      "keys": [
+        "pod_id"
+      ],
+      "fields": [
+        "product_id",
+        "name",
+        "scope",
+        "interfaces",
+        "data"
+      ]
+    },
+    {
+      "name": "Capability",
+      "keys": [
+        "capability_id"
+      ],
+      "fields": [
+        "name",
+        "outcome",
+        "kpis",
+        "data"
+      ]
+    },
+    {
+      "name": "Feature",
+      "keys": [
+        "feature_id"
+      ],
+      "fields": [
+        "pod_id",
+        "status",
+        "priority",
+        "links",
+        "tags",
+        "name",
+        "data"
+      ]
+    },
+    {
+      "name": "Release",
+      "keys": [
+        "release_id"
+      ],
+      "fields": [
+        "product_id",
+        "version",
+        "date",
+        "notes",
+        "affected_features",
+        "data"
+      ]
+    },
+    {
+      "name": "Deal",
+      "keys": [
+        "deal_id"
+      ],
+      "fields": [
+        "org_id",
+        "amount",
+        "stage",
+        "close_date",
+        "reason_win",
+        "reason_loss",
+        "competitors",
+        "contacts",
+        "data"
+      ]
+    },
+    {
+      "name": "Usage",
+      "keys": [
+        "usage_id"
+      ],
+      "fields": [
+        "org_id",
+        "product_id",
+        "pod_id",
+        "metric",
+        "value",
+        "time_window",
+        "data"
+      ]
+    },
+    {
+      "name": "Asset",
+      "keys": [
+        "asset_id"
+      ],
+      "fields": [
+        "type",
+        "audience",
+        "linked_products",
+        "linked_pods",
+        "linked_features",
+        "version",
+        "uri",
+        "data"
+      ]
+    },
+    {
+      "name": "Campaign",
+      "keys": [
+        "campaign_id"
+      ],
+      "fields": [
+        "objective",
+        "channel",
+        "audience_def",
+        "assets",
+        "data"
+      ]
+    },
+    {
+      "name": "Activity",
+      "keys": [
+        "activity_id"
+      ],
+      "fields": [
+        "type",
+        "participants",
+        "org_id",
+        "deal_id",
+        "notes",
+        "transcript_ref",
+        "timestamp",
+        "data"
+      ]
+    },
+    {
+      "name": "MarketIntel",
+      "keys": [
+        "intel_id"
+      ],
+      "fields": [
+        "org_id",
+        "topic",
+        "summary",
+        "source_uri",
+        "evidence",
+        "confidence",
+        "data"
+      ]
+    },
+    {
+      "name": "Competitor",
+      "keys": [
+        "competitor_id"
+      ],
+      "fields": [
+        "name",
+        "products",
+        "claims",
+        "motions",
+        "data"
+      ]
+    },
+    {
+      "name": "Event",
+      "keys": [
+        "event_id"
+      ],
+      "fields": [
+        "event_type",
+        "subject_ref",
+        "occurred_at",
+        "payload",
+        "source",
+        "provenance",
+        "data"
+      ]
+    },
+    {
+      "name": "Signal",
+      "keys": [
+        "signal_id"
+      ],
+      "fields": [
+        "category",
+        "pattern",
+        "type",
+        "strength",
+        "subject_ref",
+        "observed_at",
+        "features",
+        "explanation",
+        "data"
+      ]
+    },
+    {
+      "name": "ICPProfile",
+      "keys": [
+        "icp_id"
+      ],
+      "fields": [
+        "name",
+        "criteria",
+        "score_model_ref",
+        "version",
+        "sample_size",
+        "precision",
+        "recall",
+        "data"
+      ]
+    },
+    {
+      "name": "STARRoutine",
+      "keys": [
+        "star_id"
+      ],
+      "fields": [
+        "name",
+        "trigger_def",
+        "filters",
+        "actions",
+        "targets",
+        "cooldowns",
+        "audit_log_ref",
+        "data"
+      ]
+    }
+  ],
+  "field_notes": {
+    "links": "Object with optional keys {linear, productboard, jira?}.",
+    "subject_ref": "Generic pointer {type, id}.",
+    "sources": "Array of provenance strings or objects; see Provenance table if modeled separately."
+  }
+}

@@ -1,0 +1,104 @@
+name: Validate Autonomy Cases connector
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/autonomy-cases/**'
+      - 'supabase/migrations/*autonomy_cases_connector.sql'
+      - 'supabase/tests/autonomy_cases_connector.sql'
+      - 'src/data/autonomyCasesConnector.ts'
+      - '.github/workflows/validate-autonomy-cases-connector.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  edge-function-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check connector edge function
+        id: deno-check
+        shell: bash
+        run: |
+          set +e
+          deno check supabase/functions/autonomy-cases/index.ts > /tmp/deno-check.log 2>&1
+          status=$?
+          cat /tmp/deno-check.log
+          exit "$status"
+      - name: Upload Deno diagnostics
+        if: failure() && steps.deno-check.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomy-cases-deno-diagnostics
+          path: /tmp/deno-check.log
+          retention-days: 1
+
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Resolve case-core dependency
+        run: |
+          set -euo pipefail
+          if git show origin/main:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/case-core.sql 2>/dev/null; then
+            echo "Using case core from main"
+          else
+            git fetch origin feature/autonomy-case-core:refs/remotes/origin/feature/autonomy-case-core
+            git show origin/feature/autonomy-case-core:supabase/migrations/20260724100000_autonomy_case_management_core.sql > /tmp/case-core.sql
+          fi
+          if git show origin/main:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/case-core-fixture.sql 2>/dev/null; then
+            echo "Using case fixture from main"
+          else
+            git show origin/feature/autonomy-case-core:supabase/tests/fixtures/autonomy_case_management_core_schema.sql > /tmp/case-core-fixture.sql
+          fi
+      - name: Apply migrations and connector regression tests
+        id: db-tests
+        shell: bash
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f /tmp/case-core-fixture.sql \
+            -f /tmp/case-core.sql \
+            -f supabase/migrations/20260724120000_autonomy_cases_connector.sql \
+            -f supabase/tests/autonomy_cases_connector.sql \
+            > /tmp/autonomy-cases-db.log 2>&1
+          status=$?
+          cat /tmp/autonomy-cases-db.log
+          exit "$status"
+      - name: Upload database diagnostics
+        if: failure() && steps.db-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomy-cases-db-diagnostics
+          path: /tmp/autonomy-cases-db.log
+          retention-days: 1

@@ -1,0 +1,60 @@
+name: Validate responsive policy workspace
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/prds/responsive-policy-workspace.md'
+      - 'src/components/autonomy/shell/**'
+      - 'src/components/publicServices/ResponsivePolicyAnalysisPanel.tsx'
+      - 'src/pages/publicServices/ResponsiveTrainPolicyPanel.tsx'
+      - 'src/pages/publicServices/TrainPolicyPanel.tsx'
+      - 'src/pages/publicServices/ServiceAreaTrain.tsx'
+      - 'supabase/migrations/*policy_runtime_schema_drift_repair.sql'
+      - 'supabase/tests/policy_runtime_schema_drift_repair.sql'
+      - '.github/workflows/validate-responsive-policy-workspace.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+
+  policy-runtime-schema-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Reproduce and repair drifted policy runtime schema
+        run: |
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/tests/policy_runtime_schema_drift_repair.sql

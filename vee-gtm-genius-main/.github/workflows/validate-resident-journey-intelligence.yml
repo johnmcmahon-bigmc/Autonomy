@@ -1,0 +1,124 @@
+name: Validate resident journey intelligence
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/prds/corrective-resident-journey-intelligence.md'
+      - 'src/components/publicServices/ProcedureResidentExperienceSheet.tsx'
+      - 'src/components/publicServices/ServiceResidentExperienceEditor.tsx'
+      - 'src/components/publicServices/ServiceResidentExperienceEditorV2.tsx'
+      - 'src/components/resident/ConversationActionRenderer.tsx'
+      - 'src/components/resident/forms.tsx'
+      - 'src/components/stars/canvas/ServiceSubmissionNodeModal.tsx'
+      - 'src/components/stars/canvas/nodes/ServiceSubmissionNode.tsx'
+      - 'src/components/stars/canvas/serviceSubmissionNode.ts'
+      - 'src/components/stars/canvas/serviceSubmissionNode.test.ts'
+      - 'src/hooks/useConversationSession.ts'
+      - 'src/hooks/useProcedureResidentExperience.ts'
+      - 'src/lib/conversation/uiActions.ts'
+      - 'src/lib/residentExperienceComponents.ts'
+      - 'src/lib/residentExperienceComponents.test.ts'
+      - 'src/lib/residentJourneyDesigner.ts'
+      - 'src/lib/serviceDesignResidentProjection.ts'
+      - 'src/lib/serviceDesignResidentProjection.test.ts'
+      - 'supabase/functions/design-resident-experience/**'
+      - 'supabase/functions/conversation-runtime-v2/**'
+      - 'supabase/functions/conversation-runtime-v3/**'
+      - 'supabase/functions/resolve-journey-intelligence/**'
+      - 'supabase/functions/_shared/procedure-contract.ts'
+      - 'supabase/migrations/*resident_journey*'
+      - 'scripts/deploy-resident-journey-intelligence.sh'
+      - '.github/workflows/validate-resident-journey-intelligence.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Build frontend and type-check authoring surface
+        run: bun run build
+      - name: Resident projection, connector gating and Service submission tests
+        run: bunx vitest run src/lib/serviceDesignResidentProjection.test.ts src/lib/residentExperienceComponents.test.ts src/components/stars/canvas/serviceSubmissionNode.test.ts
+
+  edge-function-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check journey designer and resident runtimes
+        run: |
+          set -euo pipefail
+          deno check supabase/functions/design-resident-experience/index.ts
+          deno check supabase/functions/resolve-journey-intelligence/index.ts
+          deno check supabase/functions/conversation-runtime-v2/index.ts
+          deno check supabase/functions/conversation-runtime-v3/index.ts
+          deno check supabase/functions/_shared/procedure-contract.ts
+
+  quality-contract-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the resident intelligence quality contract is present
+        run: |
+          set -euo pipefail
+          journey_function='supabase/functions/design-resident-experience/index.ts'
+          connector_runtime='supabase/functions/conversation-runtime-v3/index.ts'
+          connector_components='src/lib/residentExperienceComponents.ts'
+          deploy_script='scripts/deploy-resident-journey-intelligence.sh'
+
+          grep -q "RESIDENT_JOURNEY_SYNTHESIS_MODEL" "$journey_function"
+          grep -q "gemini-3.1-pro-preview" "$journey_function"
+          grep -q "gemini-3.6-flash" "$journey_function"
+          grep -q "thinkingConfig" "$journey_function"
+          grep -q "RESIDENT_JOURNEY_MODEL_PROVIDER" "$journey_function"
+          if grep -q "temperature:" "$journey_function"; then
+            echo 'Gemini 3 journey requests must not override temperature.' >&2
+            exit 1
+          fi
+
+          grep -q "minimum-sufficient-v2" src/lib/residentJourneyDesigner.ts
+          grep -q "semanticKeyIsValid" src/lib/residentJourneyDesigner.ts
+          grep -q "projectResidentExperienceFromServiceDesign" src/lib/serviceDesignResidentProjection.ts
+          grep -q "__edit_fact__" supabase/functions/conversation-runtime-v2/index.ts
+          grep -q "grouped_form" src/components/resident/ConversationActionRenderer.tsx
+          grep -q "inputType: 'postcode'" supabase/functions/conversation-runtime-v2/index.ts
+          grep -q "Model and prompt transparency" src/components/publicServices/ProcedureResidentExperienceSheet.tsx
+          grep -q "fact_candidate_created" supabase/functions/conversation-runtime-v2/index.ts
+          grep -q "approvedFacts" supabase/functions/resolve-journey-intelligence/index.ts
+          if grep -q "task.procedure_key === 'pay-rent'" supabase/functions/conversation-runtime-v2/index.ts; then
+            echo 'Generic resident runtime must not contain service-specific showcase branches.' >&2
+            exit 1
+          fi
+
+          grep -q "mri.repairs.search" "$connector_runtime"
+          grep -q "repairs.search_jobs" "$connector_runtime"
+          grep -q "RESIDENT_EXECUTABLE_COMPONENTS" "$connector_components"
+          grep -q "'mri.repairs.search': \['record_confirmation'\]" "$connector_components"
+          if grep -q "mri.appointments.search.*appointment_selection" "$connector_components"; then
+            echo 'Appointment selection must not be advertised until bookable-slot execution is validated.' >&2
+            exit 1
+          fi
+          grep -q "conversation-runtime-v3" src/hooks/useConversationSession.ts
+
+          bash -n "$deploy_script"
+          grep -q "design-resident-experience" "$deploy_script"
+          grep -q "resolve-journey-intelligence" "$deploy_script"
+          grep -q "conversation-runtime-v2" "$deploy_script"
+          grep -q "conversation-runtime-v3" "$deploy_script"
+          test "$(grep -c -- '--no-verify-jwt' "$deploy_script")" -eq 4
+          grep -q "GOOGLE_GEMINI_API_KEY" "$deploy_script"
+          grep -q "LOVABLE_API_KEY" "$deploy_script"

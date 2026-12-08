@@ -1,0 +1,49 @@
+name: Validate Public Services connector canvas
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/stars/canvas/AddNodeModal.tsx'
+      - 'src/components/stars/canvas/ToolbarFlyout.tsx'
+      - 'src/components/stars/canvas/publicServicesConnectorNodes.ts'
+      - 'src/components/stars/canvas/publicServicesConnectorNodes.test.ts'
+      - 'src/components/stars/canvas/nodes/DataSourceNode.tsx'
+      - 'src/components/stars/canvas/nodes/SystemUpdateNode.tsx'
+      - 'src/data/publicServiceConnectorCatalogue.ts'
+      - 'src/data/genericPublicServiceConnectors.ts'
+      - 'src/data/autonomyCasesConnector.ts'
+      - 'src/lib/canvasNodeLogo.ts'
+      - 'src/lib/dataSourceNodeMeta.ts'
+      - 'src/lib/__tests__/dataSourceNodeMeta.test.ts'
+      - '.github/workflows/validate-public-services-connector-canvas.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Test Autonomy canvas catalogue and Data Source metadata
+        run: bunx vitest run src/components/stars/canvas/publicServicesConnectorNodes.test.ts src/lib/__tests__/dataSourceNodeMeta.test.ts
+      - name: Verify strict Public Services catalogue and build
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const source = fs.readFileSync('src/components/stars/canvas/publicServicesConnectorNodes.ts', 'utf8');
+          const toolbar = fs.readFileSync('src/components/stars/canvas/ToolbarFlyout.tsx', 'utf8');
+          for (const forbidden of ['HubSpot', 'Productboard', 'Linear', 'Pipedrive', 'Clay', 'Apollo']) {
+            if (source.includes(`label: '${forbidden}'`)) throw new Error(`GTM connector leaked into generated Public Services catalogue: ${forbidden}`);
+          }
+          if (!source.includes('PUBLIC_SERVICE_CONNECTORS')) throw new Error('Canvas does not derive connectors from canonical catalogue');
+          if (!toolbar.includes('nodeLibraryForMode(mode)')) throw new Error('Toolbar is not using the mode-aware connector catalogue');
+          NODE
+          bun run build

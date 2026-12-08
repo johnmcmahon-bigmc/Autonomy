@@ -1,0 +1,39 @@
+name: Validate standalone Procedure lifecycle
+
+on:
+  pull_request:
+    paths:
+      - 'src/pages/publicServices/ProcedureStudio.tsx'
+      - 'src/hooks/useProcedureAuthoringProfiles.ts'
+      - 'src/lib/procedureAuthoring.ts'
+      - 'src/lib/procedureAuthoring.test.ts'
+      - 'supabase/migrations/20260805090000_standalone_procedure_lifecycle.sql'
+      - 'supabase/migrations/20260806170000_editable_procedure_service_triggers.sql'
+      - '.github/workflows/validate-standalone-procedure-lifecycle.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies without modifying the stale lockfile
+        run: npm install --legacy-peer-deps --package-lock=false
+      - name: Run focused tests
+        run: npx vitest run src/lib/procedureAuthoring.test.ts
+      - name: Build frontend
+        run: npm run build
+      - name: Validate migration contract
+        run: |
+          grep -q "create table if not exists public.procedure_authoring_profiles" supabase/migrations/20260805090000_standalone_procedure_lifecycle.sql
+          grep -q "create_configured_service_area_procedure" supabase/migrations/20260805090000_standalone_procedure_lifecycle.sql
+          grep -q "list_procedure_authoring_profiles" supabase/migrations/20260805090000_standalone_procedure_lifecycle.sql
+          grep -q "relationship in ('standalone', 'service_linked')" supabase/migrations/20260805090000_standalone_procedure_lifecycle.sql
+          grep -q "trigger_type in ('manual', 'schedule', 'system_event', 'invoked')" supabase/migrations/20260805090000_standalone_procedure_lifecycle.sql
+          grep -q "update_procedure_authoring_profile" supabase/migrations/20260806170000_editable_procedure_service_triggers.sql
+          grep -q "invokedBy" supabase/migrations/20260806170000_editable_procedure_service_triggers.sql

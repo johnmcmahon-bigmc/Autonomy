@@ -1,0 +1,61 @@
+name: Validate Autonomy case core
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/*autonomy_case_management_core.sql'
+      - 'supabase/tests/autonomy_case_management_core.sql'
+      - 'supabase/tests/fixtures/autonomy_case_management_core_schema.sql'
+      - '.github/workflows/validate-autonomy-case-core.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+      - name: Apply isolated schema and regression tests
+        id: db-tests
+        shell: bash
+        run: |
+          set +e
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d postgres \
+            -f supabase/tests/fixtures/autonomy_case_management_core_schema.sql \
+            -f supabase/migrations/20260724100000_autonomy_case_management_core.sql \
+            -f supabase/tests/autonomy_case_management_core.sql \
+            > /tmp/case-core-db-tests.log 2>&1
+          status=$?
+          cat /tmp/case-core-db-tests.log
+          exit "$status"
+      - name: Upload database diagnostics
+        if: failure() && steps.db-tests.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: case-core-db-test-diagnostics
+          path: /tmp/case-core-db-tests.log
+          retention-days: 1

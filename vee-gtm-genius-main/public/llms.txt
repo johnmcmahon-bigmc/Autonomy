@@ -1,0 +1,23 @@
+# Vee | Agents for GTM
+
+> Vee is the world's first Agentic GTM Alignment OS — automating product, marketing, and sales alignment to accelerate go-to-market execution for SaaS companies.
+
+Vee deploys AI agents (called STARs — Strategic Team Alignment Routines) that synchronise product, marketing, and sales teams. The platform covers strategy, ICP and persona definition, messaging, competitor intelligence, launches, sales enablement, and live OKR/GTM dashboards.
+
+## Pages
+
+- [Home](/): Product overview and value proposition.
+- [Agents](/agents): Library of pre-built GTM agents (STARs) for product, marketing, and sales motions.
+- [Pricing](/pricing): Credit-based plans for outcome-driven GTM automation.
+- [How Credits Work](/pricing/how-credits-work): Detailed explanation of Vee's credit system.
+- [Vision](/vision): Vee's long-term vision for agentic GTM alignment.
+- [Horizons](/horizons): Insights and articles on go-to-market strategy and alignment.
+- [DNA](/dna): The principles and beliefs behind Vee.
+- [About](/about): About the company and team.
+- [Contact](/contact): Get in touch with the Vee team.
+- [Waitlist](/waitlist): Join the early-access waitlist.
+
+## Optional
+
+- [Terms and Conditions](/terms-and-conditions)
+- [Privacy Policy](/privacy-policy)

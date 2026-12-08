@@ -1,0 +1,69 @@
+name: Validate Service Builder consolidation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/components/publicServices/GuidedServiceSetupSheet.tsx'
+      - 'src/components/publicServices/ServiceAuthoringWorkspace.tsx'
+      - 'src/components/publicServices/ServicePublishToPreview.tsx'
+      - 'src/components/publicServices/ServicePlanExperience.tsx'
+      - 'src/components/publicServices/ServiceChannelSelector.tsx'
+      - 'src/lib/serviceSetupLanguage.ts'
+      - 'src/lib/serviceSetupLanguage.test.ts'
+      - 'src/lib/servicePlanPresentation.ts'
+      - 'src/lib/servicePlanPresentation.test.ts'
+      - 'src/lib/serviceBuilderRelease.ts'
+      - 'src/pages/publicServices/ServiceAreaOverview.tsx'
+      - 'src/styles/service-screen-framework.css'
+      - 'src/styles/service-builder-consolidation.css'
+      - 'src/main.tsx'
+      - 'supabase/functions/design-autonomy-service/**'
+      - '.github/workflows/validate-service-builder-consolidation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+
+      - name: Assert Service Builder contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q "service-screen-framework.css" src/main.tsx
+          grep -q "service-builder-consolidation.css" src/main.tsx
+          grep -q "ServiceChannelSelector" src/pages/publicServices/ServiceAreaOverview.tsx
+          grep -q "autonomy-service-architect-" supabase/functions/design-autonomy-service/index.ts
+
+          if grep -q "ServiceAuthoringWorkspace" src/components/publicServices/GuidedServiceSetupSheet.tsx; then
+            grep -q "Training & Guidance" src/lib/serviceSetupLanguage.ts
+            grep -q "Connectors" src/lib/serviceSetupLanguage.ts
+            grep -q "Procedure" src/lib/serviceSetupLanguage.ts
+            grep -q "Service Designer" src/lib/serviceSetupLanguage.ts
+            grep -q "Resident Experience" src/lib/serviceSetupLanguage.ts
+            grep -q "Publish to Preview" src/lib/serviceSetupLanguage.ts
+            grep -q "step === 'procedure'" src/components/publicServices/ServiceAuthoringWorkspace.tsx
+            grep -q "step === 'designer'" src/components/publicServices/ServiceAuthoringWorkspace.tsx
+            ! grep -q "Create policy pack" src/components/publicServices/ServiceAuthoringWorkspace.tsx
+          else
+            grep -q "<ServicePlanExperience" src/components/publicServices/GuidedServiceSetupSheet.tsx
+            grep -q "How systems support the service" src/components/publicServices/ServicePlanExperience.tsx
+            grep -q "Technical details" src/components/publicServices/ServicePlanExperience.tsx
+            grep -q "How Autonomy reached this" src/components/publicServices/ServicePlanExperience.tsx
+          fi
+
+      - name: Production build
+        run: bun run build
+
+      - name: Service plan presentation regression tests
+        run: bunx vitest run src/lib/servicePlanPresentation.test.ts
+
+      - name: Service setup language regression tests
+        run: bunx vitest run src/lib/serviceSetupLanguage.test.ts

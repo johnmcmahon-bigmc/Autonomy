@@ -1,0 +1,22 @@
+<svg width="1440" height="1024" viewBox="0 0 1440 1024" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin slice">
+  <rect width="1440" height="1024" fill="#FFFFFF"/>
+  <g clip-path="url(#clip)">
+    <rect width="1440" height="1024" fill="url(#wash)"/>
+    <ellipse cx="120" cy="70" rx="620" ry="520" fill="url(#glow)"/>
+  </g>
+  <defs>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(120 70) rotate(38) scale(700 600)">
+      <stop stop-color="#DCEFE9" stop-opacity="0.7"/>
+      <stop offset="0.5" stop-color="#EDF6F3" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#F4FAF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wash" x1="0" y1="0" x2="1200" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5FAF8"/>
+      <stop offset="0.4" stop-color="#FCFEFD"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <rect width="1440" height="1024" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>

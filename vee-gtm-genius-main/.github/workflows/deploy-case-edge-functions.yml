@@ -1,0 +1,57 @@
+name: Deploy case edge functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/autonomy-cases/**'
+      - 'supabase/functions/import-hazard-cases/**'
+      - '.github/workflows/deploy-case-edge-functions.yml'
+  workflow_dispatch:
+    inputs:
+      function:
+        description: Function to deploy
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - autonomy-cases
+          - import-hazard-cases
+
+concurrency:
+  group: deploy-case-edge-functions
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: yehjduqagfajkpawevta
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validate deployment credentials
+        run: |
+          set -euo pipefail
+          test -n "${SUPABASE_ACCESS_TOKEN:-}" || {
+            echo 'SUPABASE_ACCESS_TOKEN is not configured in GitHub Actions secrets.' >&2
+            exit 1
+          }
+
+      - name: Deploy Autonomy Cases
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'autonomy-cases'
+        run: supabase functions deploy autonomy-cases --project-ref "$PROJECT_REF" --no-verify-jwt
+
+      - name: Deploy Hazard case importer
+        if: github.event_name == 'push' || inputs.function == 'all' || inputs.function == 'import-hazard-cases'
+        run: supabase functions deploy import-hazard-cases --project-ref "$PROJECT_REF" --no-verify-jwt
